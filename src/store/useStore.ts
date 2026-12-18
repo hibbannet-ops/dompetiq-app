@@ -3,6 +3,36 @@ import { create } from 'zustand';
 import { db, Account, Transaction, Vault, Category, Device } from '@/lib/db';
 import { generateId } from '@/lib/utils';
 
+async function applyTx(tx: Transaction) {
+  if (tx.type === 'transfer' && tx.toAccountId) {
+    const src = await db.accounts.get(tx.accountId);
+    const dst = await db.accounts.get(tx.toAccountId);
+    if (src) await db.accounts.update(src.id!, { balance: src.balance - tx.amount });
+    if (dst) await db.accounts.update(dst.id!, { balance: dst.balance + tx.amount });
+  } else {
+    const acc = await db.accounts.get(tx.accountId);
+    if (acc) {
+      const delta = tx.type === 'income' ? tx.amount : -tx.amount;
+      await db.accounts.update(acc.id!, { balance: acc.balance + delta });
+    }
+  }
+}
+
+async function reverseTx(tx: Transaction) {
+  if (tx.type === 'transfer' && tx.toAccountId) {
+    const src = await db.accounts.get(tx.accountId);
+    const dst = await db.accounts.get(tx.toAccountId);
+    if (src) await db.accounts.update(src.id!, { balance: src.balance + tx.amount });
+    if (dst) await db.accounts.update(dst.id!, { balance: dst.balance - tx.amount });
+  } else {
+    const acc = await db.accounts.get(tx.accountId);
+    if (acc) {
+      const delta = tx.type === 'income' ? -tx.amount : tx.amount;
+      await db.accounts.update(acc.id!, { balance: acc.balance + delta });
+    }
+  }
+}
+
 interface AppState {
   accounts: Account[];
   transactions: Transaction[];
@@ -10,17 +40,33 @@ interface AppState {
   categories: Category[];
   devices: Device[];
   isLoading: boolean;
+  toast: string | null;
 
-  // Actions
   loadData: () => Promise<void>;
-  addTransaction: (tx: Omit<Transaction, 'id'>) => Promise<void>;
-  addVault: (vault: Omit<Vault, 'id'>) => Promise<void>;
+  showToast: (msg: string) => void;
+  clearToast: () => void;
+
+  addTransaction: (tx: Omit<Transaction, 'id' | 'createdAt'>) => Promise<void>;
+  updateTransaction: (
+    id: string,
+    data: Partial<Omit<Transaction, 'id' | 'createdAt'>>
+  ) => Promise<void>;
+  deleteTransaction: (id: string) => Promise<void>;
+
+  addAccount: (a: Omit<Account, 'id' | 'createdAt'>) => Promise<void>;
+  updateAccount: (id: string, data: Partial<Account>) => Promise<void>;
+  deleteAccount: (id: string) => Promise<void>;
+
+  addVault: (v: Omit<Vault, 'id' | 'createdAt'>) => Promise<void>;
   updateVault: (id: string, data: Partial<Vault>) => Promise<void>;
   deleteVault: (id: string) => Promise<void>;
-  addDevice: (device: Omit<Device, 'id'>) => Promise<boolean>;
+  depositToVault: (vaultId: string, accountId: string, amount: number) => Promise<void>;
+  withdrawFromVault: (vaultId: string, accountId: string, amount: number) => Promise<void>;
+
+  addDevice: (d: Omit<Device, 'id' | 'registeredAt'>) => Promise<boolean>;
   removeDevice: (id: string) => Promise<void>;
   exportData: () => Promise<string>;
-  importData: (jsonData: string) => Promise<void>;
+  importData: (json: string) => Promise<void>;
   resetAllData: () => Promise<void>;
 }
 
@@ -31,6 +77,7 @@ export const useStore = create<AppState>((set, get) => ({
   categories: [],
   devices: [],
   isLoading: true,
+  toast: null,
 
   loadData: async () => {
     set({ isLoading: true });
@@ -44,105 +91,136 @@ export const useStore = create<AppState>((set, get) => ({
     set({ accounts, transactions, vaults, categories, devices, isLoading: false });
   },
 
+  showToast: (msg) => set({ toast: msg }),
+  clearToast: () => set({ toast: null }),
+
   addTransaction: async (tx) => {
-    const newTx: Transaction = {
-      ...tx,
-      id: generateId(),
-    };
+    const newTx: Transaction = { ...tx, id: generateId(), createdAt: new Date() };
     await db.transactions.add(newTx);
-
-    const account = await db.accounts.get(tx.accountId);
-    if (account) {
-      const newBalance =
-        tx.type === 'income' ? account.balance + tx.amount : account.balance - tx.amount;
-      await db.accounts.update(tx.accountId, { balance: newBalance });
-    }
-
+    await applyTx(newTx);
     await get().loadData();
   },
 
-  addVault: async (vault) => {
-    const newVault: Vault = {
-      ...vault,
-      id: generateId(),
-    };
-    await db.vaults.add(newVault);
+  updateTransaction: async (id, data) => {
+    const old = await db.transactions.get(id);
+    if (!old) return;
+    await reverseTx(old);
+    const merged = { ...old, ...data } as Transaction;
+    await applyTx(merged);
+    await db.transactions.update(id, data);
     await get().loadData();
   },
 
+  deleteTransaction: async (id) => {
+    const tx = await db.transactions.get(id);
+    if (!tx) return;
+    await reverseTx(tx);
+    await db.transactions.delete(id);
+    await get().loadData();
+  },
+
+  addAccount: async (a) => {
+    await db.accounts.add({ ...a, id: generateId(), createdAt: new Date() });
+    await get().loadData();
+  },
+  updateAccount: async (id, data) => {
+    await db.accounts.update(id, data);
+    await get().loadData();
+  },
+  deleteAccount: async (id) => {
+    const related = await db.transactions
+      .filter((t) => t.accountId === id || t.toAccountId === id)
+      .toArray();
+    await db.transactions.bulkDelete(related.map((t) => t.id!));
+    await db.accounts.delete(id);
+    await get().loadData();
+  },
+
+  addVault: async (v) => {
+    await db.vaults.add({ ...v, id: generateId(), createdAt: new Date() });
+    await get().loadData();
+  },
   updateVault: async (id, data) => {
     await db.vaults.update(id, data);
     await get().loadData();
   },
-
   deleteVault: async (id) => {
     await db.vaults.delete(id);
     await get().loadData();
   },
+  depositToVault: async (vaultId, accountId, amount) => {
+    const vault = await db.vaults.get(vaultId);
+    const acc = await db.accounts.get(accountId);
+    if (!vault || !acc) throw new Error('Data tidak ditemukan');
+    if (amount <= 0) throw new Error('Jumlah harus lebih dari 0');
+    if (acc.balance < amount) throw new Error('Saldo akun tidak cukup');
+    await db.accounts.update(accountId, { balance: acc.balance - amount });
+    await db.vaults.update(vaultId, { current: vault.current + amount });
+    await get().loadData();
+  },
+  withdrawFromVault: async (vaultId, accountId, amount) => {
+    const vault = await db.vaults.get(vaultId);
+    const acc = await db.accounts.get(accountId);
+    if (!vault || !acc) throw new Error('Data tidak ditemukan');
+    if (amount <= 0) throw new Error('Jumlah harus lebih dari 0');
+    if (vault.current < amount) throw new Error('Saldo celengan tidak cukup');
+    await db.accounts.update(accountId, { balance: acc.balance + amount });
+    await db.vaults.update(vaultId, { current: vault.current - amount });
+    await get().loadData();
+  },
 
   addDevice: async (device) => {
-    const currentDevices = await db.devices.toArray();
-    if (currentDevices.length >= 3) {
-      return false;
-    }
-    const newDevice: Device = {
-      ...device,
-      id: generateId(),
-      registeredAt: new Date(), // ✅ Auto-generate
-    };
-    await db.devices.add(newDevice);
+    const current = await db.devices.toArray();
+    if (current.length >= 3) return false;
+    await db.devices.add({ ...device, id: generateId(), registeredAt: new Date() });
     await get().loadData();
     return true;
   },
-
   removeDevice: async (id) => {
     await db.devices.delete(id);
     await get().loadData();
   },
-
   exportData: async () => {
-    const data = {
-      version: '1.0',
-      exportedAt: new Date().toISOString(),
-      appName: 'Dompetiq',
-      accounts: await db.accounts.toArray(),
-      transactions: await db.transactions.toArray(),
-      vaults: await db.vaults.toArray(),
-      categories: await db.categories.toArray(),
-      devices: await db.devices.toArray(),
-    };
-    return JSON.stringify(data, null, 2);
+    return JSON.stringify(
+      {
+        version: '1.0',
+        exportedAt: new Date().toISOString(),
+        appName: 'Dompetiq',
+        accounts: await db.accounts.toArray(),
+        transactions: await db.transactions.toArray(),
+        vaults: await db.vaults.toArray(),
+        categories: await db.categories.toArray(),
+        devices: await db.devices.toArray(),
+      },
+      null,
+      2
+    );
   },
-
-  importData: async (jsonData) => {
-    const data = JSON.parse(jsonData);
-    if (!data.accounts || !data.transactions) {
-      throw new Error('Format file tidak valid');
-    }
-
-    // Clear existing data
-    await db.accounts.clear();
-    await db.transactions.clear();
-    await db.vaults.clear();
-    await db.categories.clear();
-    await db.devices.clear();
-
-    // Import new data
+  importData: async (json) => {
+    const data = JSON.parse(json);
+    if (!data.accounts || !data.transactions) throw new Error('Format file tidak valid');
+    await Promise.all([
+      db.accounts.clear(),
+      db.transactions.clear(),
+      db.vaults.clear(),
+      db.categories.clear(),
+      db.devices.clear(),
+    ]);
     if (data.accounts) await db.accounts.bulkAdd(data.accounts);
     if (data.transactions) await db.transactions.bulkAdd(data.transactions);
     if (data.vaults) await db.vaults.bulkAdd(data.vaults);
     if (data.categories) await db.categories.bulkAdd(data.categories);
     if (data.devices) await db.devices.bulkAdd(data.devices);
-
     await get().loadData();
   },
-
   resetAllData: async () => {
-    await db.accounts.clear();
-    await db.transactions.clear();
-    await db.vaults.clear();
-    await db.categories.clear();
-    await db.devices.clear();
+    await Promise.all([
+      db.accounts.clear(),
+      db.transactions.clear(),
+      db.vaults.clear(),
+      db.categories.clear(),
+      db.devices.clear(),
+    ]);
     await get().loadData();
   },
 }));

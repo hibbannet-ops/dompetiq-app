@@ -1,36 +1,46 @@
 /* src/app/globals.css */
 @import 'tailwindcss';
 
-/* ============ KONFIGURASI TEMA DOMPETIQ ============ */
 @theme {
   --color-primary-50: #faf5ff;
   --color-primary-100: #f3e8ff;
-  --color-primary-200: #e9d5ff;
-  --color-primary-300: #d8b4fe;
-  --color-primary-400: #c084fc;
   --color-primary-500: #a855f7;
   --color-primary-600: #9333ea;
   --color-primary-700: #7e22ce;
-  --color-primary-800: #6b21a8;
-  --color-primary-900: #581c87;
-
-  --color-accent-50: #fdf4ff;
-  --color-accent-100: #fae8ff;
-  --color-accent-200: #f5d0fe;
-  --color-accent-300: #f0abfc;
-  --color-accent-400: #e879f9;
   --color-accent-500: #ec4899;
   --color-accent-600: #db2777;
-  --color-accent-700: #be185d;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
-/* ============ BASE STYLES ============ */
+/* ============ THEME VARIABLES (LIGHT) ============ */
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f9fafb;
+  --text: #0f172a;
+  --muted: #6b7280;
+  --border: #f3f4f6;
+  --border-2: #e5e7eb;
+  --hover: #f3f4f6;
+}
+
+/* ============ THEME VARIABLES (DARK) ============ */
+[data-theme='dark'] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1f2937;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #1f2937;
+  --border-2: #374151;
+  --hover: #1f2937;
+}
+
 body {
-  color: rgb(15, 23, 42);
-  background: rgb(248, 250, 252);
+  color: var(--text);
+  background: var(--bg);
 }
 
-/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -38,9 +48,9 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--border-2);
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--muted);
 }

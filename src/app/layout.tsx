@@ -4,6 +4,8 @@ import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import Sidebar from '@/components/Sidebar';
 import BottomNav from '@/components/BottomNav';
+import AppInitializer from '@/components/AppInitializer';
+import Toast from '@/components/Toast';
 
 const font = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -21,18 +23,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
-      <body className={`${font.variable} font-sans bg-gray-50 text-gray-900 antialiased`}>
-        <div className="flex flex-col md:flex-row min-h-screen">
-          {/* Sidebar - hanya di Desktop */}
+    <html lang="id" suppressHydrationWarning>
+      <head>
+        {/* Terapkan theme SEBELUM render agar tidak flash */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('dompetiq-theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}`,
+          }}
+        />
+      </head>
+      <body className={`${font.variable} font-sans antialiased`}>
+        <AppInitializer />
+        <Toast />
+        <div className="flex min-h-screen md:flex-row flex-col">
           <Sidebar />
-
-          {/* Main Content */}
           <main className="flex-1 w-full pb-24 md:pb-0">
             <div className="max-w-5xl mx-auto p-4 md:p-8">{children}</div>
           </main>
-
-          {/* Bottom Nav - hanya di Mobile */}
           <BottomNav />
         </div>
       </body>

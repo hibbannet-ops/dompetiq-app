@@ -37,9 +37,9 @@ export default function SettingsPage() {
     exportData,
     importData,
     resetAllData,
+    showToast,
   } = useStore();
 
-  // ✅ Lazy initializer untuk localStorage (tanpa setState di effect)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     if (typeof window !== 'undefined') {
       return (localStorage.getItem('dompetiq-theme') as 'light' | 'dark') || 'light';
@@ -66,15 +66,16 @@ export default function SettingsPage() {
 
   const totalBalance = accounts.reduce((sum, acc) => sum + acc.balance, 0);
 
-  // ============ HANDLERS ============
   const handleThemeChange = (newTheme: 'light' | 'dark') => {
     setTheme(newTheme);
     localStorage.setItem('dompetiq-theme', newTheme);
+    document.documentElement.setAttribute('data-theme', newTheme);
   };
 
   const handleCurrencyChange = (newCurrency: string) => {
     setCurrency(newCurrency);
     localStorage.setItem('dompetiq-currency', newCurrency);
+    showToast(`Mata uang diubah ke ${newCurrency} 💱`);
   };
 
   const getDeviceIcon = (): string => {
@@ -97,13 +98,16 @@ export default function SettingsPage() {
 
   const handleRegisterDevice = async () => {
     if (!deviceName.trim()) return;
-    const success = await addDevice({ name: deviceName, icon: getDeviceIcon() });
+    const success = await addDevice({
+      name: deviceName,
+      icon: getDeviceIcon(),
+    });
     if (success) {
       setDeviceName('');
       setIsRegistering(false);
-      alert('✅ Perangkat berhasil didaftarkan!');
+      showToast('Perangkat berhasil didaftarkan ✅');
     } else {
-      alert('❌ Maksimal 3 perangkat! Hapus salah satu dulu.');
+      showToast('Maksimal 3 perangkat! Hapus salah satu dulu ❌');
     }
   };
 
@@ -118,10 +122,12 @@ export default function SettingsPage() {
       a.click();
       URL.revokeObjectURL(url);
       setExportStatus('success');
+      showToast('Backup berhasil didownload 📥');
       setTimeout(() => setExportStatus('idle'), 3000);
     } catch (error) {
       console.error('Export gagal:', error);
       setExportStatus('error');
+      showToast('Backup gagal ❌');
       setTimeout(() => setExportStatus('idle'), 3000);
     }
   };
@@ -133,10 +139,12 @@ export default function SettingsPage() {
       const text = await file.text();
       await importData(text);
       setImportStatus('success');
+      showToast('Data berhasil di-restore 📤');
       setTimeout(() => setImportStatus('idle'), 3000);
     } catch (error) {
       console.error('Import gagal:', error);
       setImportStatus('error');
+      showToast('Restore gagal ❌');
       setTimeout(() => setImportStatus('idle'), 3000);
     }
   };
@@ -146,31 +154,31 @@ export default function SettingsPage() {
     const confirmation = prompt('Ketik "YA" untuk konfirmasi final:');
     if (confirmation !== 'YA') return;
     await resetAllData();
-    alert('✅ Semua data telah direset');
+    showToast('Semua data telah direset 🗑️');
   };
 
   // ============ STYLES ============
   const containerStyle: React.CSSProperties = {
     display: 'flex',
     flexDirection: 'column',
-    gap: '20px',
-    paddingBottom: '100px',
+    gap: 20,
+    paddingBottom: 100,
   };
 
   const sectionStyle: React.CSSProperties = {
-    background: 'white',
-    borderRadius: '20px',
-    border: '1px solid #f3f4f6',
+    background: 'var(--surface)',
+    borderRadius: 20,
+    border: '1px solid var(--border)',
     overflow: 'hidden',
     boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
   };
 
   const sectionTitleStyle: React.CSSProperties = {
-    fontSize: '12px',
+    fontSize: 12,
     fontWeight: 700,
-    color: '#9ca3af',
+    color: 'var(--muted)',
     textTransform: 'uppercase',
-    letterSpacing: '1px',
+    letterSpacing: 1,
     padding: '16px 20px 8px 20px',
     margin: 0,
   };
@@ -180,7 +188,7 @@ export default function SettingsPage() {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '14px 20px',
-    borderTop: '1px solid #f9fafb',
+    borderTop: '1px solid var(--border)',
     textDecoration: 'none',
     color: 'inherit',
     cursor: 'pointer',
@@ -189,13 +197,13 @@ export default function SettingsPage() {
   const itemLeftStyle: React.CSSProperties = {
     display: 'flex',
     alignItems: 'center',
-    gap: '12px',
+    gap: 12,
   };
 
   const iconBoxStyle = (color: string): React.CSSProperties => ({
-    width: '36px',
-    height: '36px',
-    borderRadius: '10px',
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     background: color,
     display: 'flex',
     alignItems: 'center',
@@ -207,57 +215,57 @@ export default function SettingsPage() {
   const statsGridStyle: React.CSSProperties = {
     display: 'grid',
     gridTemplateColumns: 'repeat(4, 1fr)',
-    gap: '8px',
+    gap: 8,
     padding: '16px 20px',
   };
 
   const statBoxStyle: React.CSSProperties = {
     textAlign: 'center',
     padding: '12px 4px',
-    background: '#f9fafb',
-    borderRadius: '12px',
+    background: 'var(--surface-2)',
+    borderRadius: 12,
   };
 
   const themeToggleStyle: React.CSSProperties = {
     display: 'flex',
-    gap: '8px',
-    background: '#f3f4f6',
-    padding: '4px',
-    borderRadius: '10px',
+    gap: 8,
+    background: 'var(--surface-2)',
+    padding: 4,
+    borderRadius: 10,
   };
 
   const getThemeBtnStyle = (active: boolean): React.CSSProperties => ({
     padding: '6px 12px',
     border: 'none',
-    borderRadius: '8px',
+    borderRadius: 8,
     cursor: 'pointer',
-    fontSize: '12px',
+    fontSize: 12,
     fontWeight: 600,
-    background: active ? 'white' : 'transparent',
-    color: active ? '#9333ea' : '#6b7280',
+    background: active ? 'var(--surface)' : 'transparent',
+    color: active ? '#9333ea' : 'var(--muted)',
     boxShadow: active ? '0 2px 4px rgba(0,0,0,0.1)' : 'none',
     display: 'flex',
     alignItems: 'center',
-    gap: '4px',
+    gap: 4,
     transition: 'all 0.2s',
   });
 
   const currencySelectStyle: React.CSSProperties = {
     padding: '8px 12px',
-    border: '1px solid #e5e7eb',
-    borderRadius: '10px',
-    fontSize: '13px',
+    border: '1px solid var(--border-2)',
+    borderRadius: 10,
+    fontSize: 13,
     fontWeight: 600,
-    background: 'white',
-    color: '#0f172a',
+    background: 'var(--surface)',
+    color: 'var(--text)',
     cursor: 'pointer',
     outline: 'none',
   };
 
   const actionCardStyle = (gradient: string, shadowColor: string): React.CSSProperties => ({
     background: gradient,
-    borderRadius: '20px',
-    padding: '24px',
+    borderRadius: 20,
+    padding: 24,
     color: 'white',
     boxShadow: `0 10px 30px ${shadowColor}`,
     cursor: 'pointer',
@@ -266,13 +274,13 @@ export default function SettingsPage() {
   });
 
   const deviceCardStyle: React.CSSProperties = {
-    background: 'white',
-    borderRadius: '16px',
-    padding: '16px',
-    border: '1px solid #f3f4f6',
+    background: 'var(--surface)',
+    borderRadius: 16,
+    padding: 16,
+    border: '1px solid var(--border)',
     display: 'flex',
     alignItems: 'center',
-    gap: '12px',
+    gap: 12,
     boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
   };
 
@@ -282,15 +290,15 @@ export default function SettingsPage() {
       <div>
         <h1
           style={{
-            fontSize: '28px',
+            fontSize: 28,
             fontWeight: 700,
-            color: '#0f172a',
-            margin: '0 0 4px 0',
+            color: 'var(--text)',
+            margin: '0 0 4px',
           }}
         >
           ⚙️ Settings
         </h1>
-        <p style={{ color: '#6b7280', fontSize: '14px', margin: 0 }}>
+        <p style={{ color: 'var(--muted)', fontSize: 14, margin: 0 }}>
           Preferensi, perangkat & data kamu
         </p>
       </div>
@@ -301,24 +309,24 @@ export default function SettingsPage() {
         animate={{ opacity: 1, scale: 1 }}
         style={{
           background: 'linear-gradient(135deg, #9333ea 0%, #ec4899 50%, #f59e0b 100%)',
-          borderRadius: '24px',
-          padding: '24px',
+          borderRadius: 24,
+          padding: 24,
           color: 'white',
           position: 'relative',
           overflow: 'hidden',
           boxShadow: '0 20px 40px rgba(147, 51, 234, 0.3)',
           display: 'flex',
           alignItems: 'center',
-          gap: '16px',
+          gap: 16,
         }}
       >
         <div
           style={{
             position: 'absolute',
-            top: '-40px',
-            right: '-40px',
-            width: '160px',
-            height: '160px',
+            top: -40,
+            right: -40,
+            width: 160,
+            height: 160,
             background: 'rgba(255,255,255,0.1)',
             borderRadius: '50%',
             filter: 'blur(40px)',
@@ -326,8 +334,8 @@ export default function SettingsPage() {
         />
         <div
           style={{
-            width: '64px',
-            height: '64px',
+            width: 64,
+            height: 64,
             borderRadius: '50%',
             background: 'rgba(255,255,255,0.25)',
             backdropFilter: 'blur(10px)',
@@ -341,20 +349,20 @@ export default function SettingsPage() {
           <User size={32} />
         </div>
         <div style={{ position: 'relative', zIndex: 10 }}>
-          <h2 style={{ fontSize: '20px', fontWeight: 700, margin: '0 0 4px 0' }}>Sobat Dompetiq</h2>
-          <p style={{ fontSize: '13px', opacity: 0.9, margin: '0 0 8px 0' }}>
+          <h2 style={{ fontSize: 20, fontWeight: 700, margin: '0 0 4px' }}>Sobat Dompetiq</h2>
+          <p style={{ fontSize: 13, opacity: 0.9, margin: '0 0 8px' }}>
             {getDeviceType()} • Free Plan
           </p>
           <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '4px',
+              gap: 4,
               background: 'rgba(255,255,255,0.2)',
               backdropFilter: 'blur(8px)',
               padding: '4px 10px',
-              borderRadius: '9999px',
-              fontSize: '12px',
+              borderRadius: 9999,
+              fontSize: 12,
               fontWeight: 600,
               border: '1px solid rgba(255,255,255,0.3)',
             }}
@@ -372,7 +380,7 @@ export default function SettingsPage() {
           <div style={statBoxStyle}>
             <p
               style={{
-                fontSize: '20px',
+                fontSize: 20,
                 fontWeight: 800,
                 color: '#9333ea',
                 margin: 0,
@@ -382,9 +390,9 @@ export default function SettingsPage() {
             </p>
             <p
               style={{
-                fontSize: '10px',
-                color: '#6b7280',
-                margin: '4px 0 0 0',
+                fontSize: 10,
+                color: 'var(--muted)',
+                margin: '4px 0 0',
                 fontWeight: 600,
               }}
             >
@@ -394,7 +402,7 @@ export default function SettingsPage() {
           <div style={statBoxStyle}>
             <p
               style={{
-                fontSize: '20px',
+                fontSize: 20,
                 fontWeight: 800,
                 color: '#9333ea',
                 margin: 0,
@@ -404,9 +412,9 @@ export default function SettingsPage() {
             </p>
             <p
               style={{
-                fontSize: '10px',
-                color: '#6b7280',
-                margin: '4px 0 0 0',
+                fontSize: 10,
+                color: 'var(--muted)',
+                margin: '4px 0 0',
                 fontWeight: 600,
               }}
             >
@@ -416,7 +424,7 @@ export default function SettingsPage() {
           <div style={statBoxStyle}>
             <p
               style={{
-                fontSize: '20px',
+                fontSize: 20,
                 fontWeight: 800,
                 color: '#9333ea',
                 margin: 0,
@@ -426,9 +434,9 @@ export default function SettingsPage() {
             </p>
             <p
               style={{
-                fontSize: '10px',
-                color: '#6b7280',
-                margin: '4px 0 0 0',
+                fontSize: 10,
+                color: 'var(--muted)',
+                margin: '4px 0 0',
                 fontWeight: 600,
               }}
             >
@@ -438,7 +446,7 @@ export default function SettingsPage() {
           <div style={statBoxStyle}>
             <p
               style={{
-                fontSize: '20px',
+                fontSize: 20,
                 fontWeight: 800,
                 color: '#9333ea',
                 margin: 0,
@@ -448,9 +456,9 @@ export default function SettingsPage() {
             </p>
             <p
               style={{
-                fontSize: '10px',
-                color: '#6b7280',
-                margin: '4px 0 0 0',
+                fontSize: 10,
+                color: 'var(--muted)',
+                margin: '4px 0 0',
                 fontWeight: 600,
               }}
             >
@@ -473,19 +481,25 @@ export default function SettingsPage() {
                 <p
                   style={{
                     fontWeight: 600,
-                    fontSize: '14px',
-                    color: '#0f172a',
+                    fontSize: 14,
+                    color: 'var(--text)',
                     margin: 0,
                   }}
                 >
                   Kelola Akun
                 </p>
-                <p style={{ fontSize: '12px', color: '#6b7280', margin: '2px 0 0 0' }}>
+                <p
+                  style={{
+                    fontSize: 12,
+                    color: 'var(--muted)',
+                    margin: '2px 0 0',
+                  }}
+                >
                   Tambah rekening, e-wallet, atau tunai
                 </p>
               </div>
             </div>
-            <ChevronRight size={20} color="#9ca3af" />
+            <ChevronRight size={20} color="var(--muted)" />
           </div>
         </Link>
       </div>
@@ -503,26 +517,34 @@ export default function SettingsPage() {
               <p
                 style={{
                   fontWeight: 600,
-                  fontSize: '14px',
-                  color: '#0f172a',
+                  fontSize: 14,
+                  color: 'var(--text)',
                   margin: 0,
                 }}
               >
                 Tema
               </p>
-              <p style={{ fontSize: '12px', color: '#6b7280', margin: '2px 0 0 0' }}>
+              <p
+                style={{
+                  fontSize: 12,
+                  color: 'var(--muted)',
+                  margin: '2px 0 0',
+                }}
+              >
                 {theme === 'dark' ? 'Mode Gelap' : 'Mode Terang'}
               </p>
             </div>
           </div>
           <div style={themeToggleStyle}>
             <button
+              type="button"
               style={getThemeBtnStyle(theme === 'light')}
               onClick={() => handleThemeChange('light')}
             >
               <Sun size={12} /> Terang
             </button>
             <button
+              type="button"
               style={getThemeBtnStyle(theme === 'dark')}
               onClick={() => handleThemeChange('dark')}
             >
@@ -540,14 +562,20 @@ export default function SettingsPage() {
               <p
                 style={{
                   fontWeight: 600,
-                  fontSize: '14px',
-                  color: '#0f172a',
+                  fontSize: 14,
+                  color: 'var(--text)',
                   margin: 0,
                 }}
               >
                 Mata Uang
               </p>
-              <p style={{ fontSize: '12px', color: '#6b7280', margin: '2px 0 0 0' }}>
+              <p
+                style={{
+                  fontSize: 12,
+                  color: 'var(--muted)',
+                  margin: '2px 0 0',
+                }}
+              >
                 Pilih currency default
               </p>
             </div>
@@ -567,7 +595,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Perangkat (dari Sync) */}
+      {/* Perangkat */}
       <div style={sectionStyle}>
         <div
           style={{
@@ -577,23 +605,33 @@ export default function SettingsPage() {
             padding: '16px 20px 8px 20px',
           }}
         >
-          <h3 style={{ ...sectionTitleStyle, padding: 0 }}>📱 Perangkat ({devices.length}/3)</h3>
+          <h3
+            style={{
+              ...sectionTitleStyle,
+              padding: 0,
+            }}
+          >
+            📱 Perangkat ({devices.length}/3)
+          </h3>
           <button
+            type="button"
             onClick={() => setIsRegistering(true)}
             disabled={devices.length >= 3}
             style={{
               background:
-                devices.length >= 3 ? '#e5e7eb' : 'linear-gradient(135deg, #9333ea, #ec4899)',
-              color: devices.length >= 3 ? '#9ca3af' : 'white',
+                devices.length >= 3
+                  ? 'var(--surface-2)'
+                  : 'linear-gradient(135deg, #9333ea, #ec4899)',
+              color: devices.length >= 3 ? 'var(--muted)' : 'white',
               border: 'none',
-              borderRadius: '10px',
+              borderRadius: 10,
               padding: '6px 12px',
-              fontSize: '12px',
+              fontSize: 12,
               fontWeight: 600,
               cursor: devices.length >= 3 ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
-              gap: '4px',
+              gap: 4,
             }}
           >
             <Plus size={14} /> Tambah
@@ -603,8 +641,8 @@ export default function SettingsPage() {
           {devices.length === 0 ? (
             <p
               style={{
-                fontSize: '13px',
-                color: '#6b7280',
+                fontSize: 13,
+                color: 'var(--muted)',
                 margin: 0,
                 textAlign: 'center',
                 padding: '12px 0',
@@ -613,19 +651,19 @@ export default function SettingsPage() {
               Belum ada perangkat terdaftar
             </p>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {devices.map((device) => (
                 <div key={device.id} style={deviceCardStyle}>
                   <div
                     style={{
-                      width: '36px',
-                      height: '36px',
-                      background: '#f3f4f6',
-                      borderRadius: '10px',
+                      width: 36,
+                      height: 36,
+                      background: 'var(--surface-2)',
+                      borderRadius: 10,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '18px',
+                      fontSize: 18,
                     }}
                   >
                     {device.icon}
@@ -634,31 +672,39 @@ export default function SettingsPage() {
                     <p
                       style={{
                         fontWeight: 600,
-                        color: '#0f172a',
-                        fontSize: '13px',
+                        color: 'var(--text)',
+                        fontSize: 13,
                         margin: 0,
                       }}
                     >
                       {device.name}
                     </p>
-                    <p style={{ fontSize: '11px', color: '#6b7280', margin: '2px 0 0 0' }}>
+                    <p
+                      style={{
+                        fontSize: 11,
+                        color: 'var(--muted)',
+                        margin: '2px 0 0',
+                      }}
+                    >
                       {device.registeredAt
                         ? new Date(device.registeredAt).toLocaleDateString('id-ID')
                         : 'Baru saja'}
                     </p>
                   </div>
                   <button
+                    type="button"
                     onClick={() => {
                       if (device.id && confirm(`Hapus "${device.name}"?`)) {
                         removeDevice(device.id);
+                        showToast('Perangkat dihapus 🗑️');
                       }
                     }}
                     style={{
                       background: '#fee2e2',
                       color: '#dc2626',
                       border: 'none',
-                      borderRadius: '8px',
-                      padding: '8px',
+                      borderRadius: 8,
+                      padding: 8,
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -674,8 +720,8 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Backup & Restore (dari Sync) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+      {/* Backup & Restore */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <div
           onClick={handleExport}
           style={actionCardStyle(
@@ -683,18 +729,18 @@ export default function SettingsPage() {
             'rgba(16, 185, 129, 0.3)'
           )}
         >
-          <Download size={28} style={{ marginBottom: '10px' }} />
-          <h4 style={{ fontSize: '15px', fontWeight: 700, margin: '0 0 4px 0' }}>Backup</h4>
-          <p style={{ fontSize: '12px', opacity: 0.9, margin: 0 }}>Download data JSON</p>
+          <Download size={28} style={{ marginBottom: 10 }} />
+          <h4 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 4px' }}>Backup</h4>
+          <p style={{ fontSize: 12, opacity: 0.9, margin: 0 }}>Download data JSON</p>
           {exportStatus === 'success' && (
             <div
               style={{
                 position: 'absolute',
-                top: '12px',
-                right: '12px',
+                top: 12,
+                right: 12,
                 background: 'rgba(255,255,255,0.3)',
                 borderRadius: '50%',
-                padding: '4px',
+                padding: 4,
               }}
             >
               <CheckCircle size={16} />
@@ -709,18 +755,18 @@ export default function SettingsPage() {
             'rgba(245, 158, 11, 0.3)'
           )}
         >
-          <Upload size={28} style={{ marginBottom: '10px' }} />
-          <h4 style={{ fontSize: '15px', fontWeight: 700, margin: '0 0 4px 0' }}>Restore</h4>
-          <p style={{ fontSize: '12px', opacity: 0.9, margin: 0 }}>Import dari file JSON</p>
+          <Upload size={28} style={{ marginBottom: 10 }} />
+          <h4 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 4px' }}>Restore</h4>
+          <p style={{ fontSize: 12, opacity: 0.9, margin: 0 }}>Import dari file JSON</p>
           {importStatus === 'success' && (
             <div
               style={{
                 position: 'absolute',
-                top: '12px',
-                right: '12px',
+                top: 12,
+                right: 12,
                 background: 'rgba(255,255,255,0.3)',
                 borderRadius: '50%',
-                padding: '4px',
+                padding: 4,
               }}
             >
               <CheckCircle size={16} />
@@ -737,49 +783,50 @@ export default function SettingsPage() {
         style={{ display: 'none' }}
       />
 
-      {/* Danger Zone (dari Sync) */}
+      {/* Danger Zone */}
       <div
         style={{
           background: '#fef2f2',
           border: '1px solid #fecaca',
-          borderRadius: '16px',
-          padding: '20px',
+          borderRadius: 16,
+          padding: 20,
         }}
       >
         <h4
           style={{
-            fontSize: '14px',
+            fontSize: 14,
             fontWeight: 700,
             color: '#991b1b',
-            margin: '0 0 12px 0',
+            margin: '0 0 12px',
           }}
         >
           ⚠️ Danger Zone
         </h4>
         <button
+          type="button"
           onClick={handleReset}
           style={{
             width: '100%',
-            padding: '12px',
+            padding: 12,
             background: '#dc2626',
             color: 'white',
             border: 'none',
-            borderRadius: '10px',
+            borderRadius: 10,
             fontWeight: 600,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '8px',
+            gap: 8,
           }}
         >
           <Trash2 size={16} /> Reset Semua Data
         </button>
         <p
           style={{
-            fontSize: '11px',
+            fontSize: 11,
             color: '#991b1b',
-            margin: '8px 0 0 0',
+            margin: '8px 0 0',
             textAlign: 'center',
           }}
         >
@@ -793,8 +840,8 @@ export default function SettingsPage() {
         animate={{ opacity: 1, scale: 1 }}
         style={{
           background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
-          borderRadius: '20px',
-          padding: '20px',
+          borderRadius: 20,
+          padding: 20,
           color: 'white',
           position: 'relative',
           overflow: 'hidden',
@@ -804,10 +851,10 @@ export default function SettingsPage() {
         <div
           style={{
             position: 'absolute',
-            top: '-30px',
-            right: '-30px',
-            width: '120px',
-            height: '120px',
+            top: -30,
+            right: -30,
+            width: 120,
+            height: 120,
             background: 'rgba(245, 158, 11, 0.15)',
             borderRadius: '50%',
             filter: 'blur(30px)',
@@ -818,42 +865,42 @@ export default function SettingsPage() {
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '4px',
+              gap: 4,
               background: 'linear-gradient(135deg, #f59e0b, #d97706)',
               color: '#0f172a',
               padding: '4px 10px',
-              borderRadius: '9999px',
-              fontSize: '11px',
+              borderRadius: 9999,
+              fontSize: 11,
               fontWeight: 700,
-              marginBottom: '8px',
+              marginBottom: 8,
             }}
           >
             <Crown size={12} />
             DOMPETIQ PREMIUM
           </span>
-          <h3 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 8px 0' }}>
+          <h3 style={{ fontSize: 18, fontWeight: 700, margin: '0 0 8px' }}>
             Buka Semua Fitur Keren! 🚀
           </h3>
           <p
             style={{
-              fontSize: '13px',
+              fontSize: 13,
               opacity: 0.85,
-              margin: '0 0 16px 0',
+              margin: '0 0 16px',
               lineHeight: 1.5,
             }}
           >
             AI Money Coach, Receipt Scanner, Multi-wallet Unlimited, Cloud Sync, dan banyak lagi!
           </p>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '4px',
+                gap: 4,
                 background: 'rgba(255,255,255,0.1)',
                 padding: '6px 10px',
-                borderRadius: '8px',
-                fontSize: '11px',
+                borderRadius: 8,
+                fontSize: 11,
                 fontWeight: 600,
               }}
             >
@@ -863,11 +910,11 @@ export default function SettingsPage() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '4px',
+                gap: 4,
                 background: 'rgba(255,255,255,0.1)',
                 padding: '6px 10px',
-                borderRadius: '8px',
-                fontSize: '11px',
+                borderRadius: 8,
+                fontSize: 11,
                 fontWeight: 600,
               }}
             >
@@ -877,11 +924,11 @@ export default function SettingsPage() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '4px',
+                gap: 4,
                 background: 'rgba(255,255,255,0.1)',
                 padding: '6px 10px',
-                borderRadius: '8px',
-                fontSize: '11px',
+                borderRadius: 8,
+                fontSize: 11,
                 fontWeight: 600,
               }}
             >
@@ -889,16 +936,18 @@ export default function SettingsPage() {
             </div>
           </div>
           <button
+            type="button"
+            onClick={() => showToast('Fitur Premium segera hadir! 🚀')}
             style={{
-              marginTop: '16px',
+              marginTop: 16,
               width: '100%',
-              padding: '12px',
+              padding: 12,
               background: 'linear-gradient(135deg, #f59e0b, #d97706)',
               color: '#0f172a',
               border: 'none',
-              borderRadius: '12px',
+              borderRadius: 12,
               fontWeight: 700,
-              fontSize: '14px',
+              fontSize: 14,
               cursor: 'pointer',
               boxShadow: '0 4px 12px rgba(245, 158, 11, 0.4)',
             }}
@@ -913,28 +962,28 @@ export default function SettingsPage() {
         style={{
           background: '#f0fdf4',
           border: '1px solid #bbf7d0',
-          borderRadius: '16px',
-          padding: '16px',
+          borderRadius: 16,
+          padding: 16,
           display: 'flex',
-          gap: '12px',
+          gap: 12,
           alignItems: 'flex-start',
         }}
       >
-        <Shield size={20} color="#16a34a" style={{ flexShrink: 0, marginTop: '2px' }} />
+        <Shield size={20} color="#16a34a" style={{ flexShrink: 0, marginTop: 2 }} />
         <div>
           <h4
             style={{
-              fontSize: '13px',
+              fontSize: 13,
               fontWeight: 700,
               color: '#14532d',
-              margin: '0 0 4px 0',
+              margin: '0 0 4px',
             }}
           >
             🔒 Privasi 100% Aman
           </h4>
           <p
             style={{
-              fontSize: '12px',
+              fontSize: 12,
               color: '#166534',
               margin: 0,
               lineHeight: 1.5,
@@ -950,17 +999,15 @@ export default function SettingsPage() {
       <div
         style={{
           textAlign: 'center',
-          padding: '20px',
-          color: '#9ca3af',
-          fontSize: '12px',
+          padding: 20,
+          color: 'var(--muted)',
+          fontSize: 12,
         }}
       >
         <p style={{ margin: 0 }}>
           Made with ❤️ by <strong>Khair</strong>
         </p>
-        <p style={{ margin: '4px 0 0 0', fontSize: '11px' }}>
-          © 2026 Dompetiq. All rights reserved.
-        </p>
+        <p style={{ margin: '4px 0 0', fontSize: 11 }}>© 2026 Dompetiq. All rights reserved.</p>
       </div>
 
       {/* Modal Register Device */}
@@ -975,26 +1022,26 @@ export default function SettingsPage() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '20px',
+            padding: 20,
           }}
           onClick={() => setIsRegistering(false)}
         >
           <div
             style={{
-              background: 'white',
-              borderRadius: '20px',
-              padding: '24px',
+              background: 'var(--surface)',
+              borderRadius: 20,
+              padding: 24,
               width: '100%',
-              maxWidth: '400px',
+              maxWidth: 400,
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <h3
               style={{
-                fontSize: '18px',
+                fontSize: 18,
                 fontWeight: 700,
-                marginBottom: '16px',
-                color: '#0f172a',
+                marginBottom: 16,
+                color: 'var(--text)',
               }}
             >
               Daftarkan Perangkat
@@ -1006,25 +1053,28 @@ export default function SettingsPage() {
               onChange={(e) => setDeviceName(e.target.value)}
               style={{
                 width: '100%',
-                padding: '12px',
-                border: '1px solid #e5e7eb',
-                borderRadius: '10px',
-                fontSize: '14px',
-                marginBottom: '16px',
+                padding: 12,
+                border: '1px solid var(--border-2)',
+                borderRadius: 10,
+                fontSize: 14,
+                marginBottom: 16,
                 outline: 'none',
                 boxSizing: 'border-box',
+                background: 'var(--surface)',
+                color: 'var(--text)',
               }}
             />
-            <div style={{ display: 'flex', gap: '8px' }}>
+            <div style={{ display: 'flex', gap: 8 }}>
               <button
+                type="button"
                 onClick={() => setIsRegistering(false)}
                 style={{
                   flex: 1,
-                  padding: '12px',
-                  background: '#f3f4f6',
-                  color: '#6b7280',
+                  padding: 12,
+                  background: 'var(--surface-2)',
+                  color: 'var(--muted)',
                   border: 'none',
-                  borderRadius: '10px',
+                  borderRadius: 10,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -1032,14 +1082,15 @@ export default function SettingsPage() {
                 Batal
               </button>
               <button
+                type="button"
                 onClick={handleRegisterDevice}
                 style={{
                   flex: 1,
-                  padding: '12px',
+                  padding: 12,
                   background: 'linear-gradient(135deg, #9333ea, #ec4899)',
                   color: 'white',
                   border: 'none',
-                  borderRadius: '10px',
+                  borderRadius: 10,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
