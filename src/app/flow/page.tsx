@@ -22,12 +22,10 @@ export default function FlowPage() {
     .filter((t) => filter === 'all' || t.type === filter)
     .filter((t) =>
       search
-        ? t.description.toLowerCase().includes(search.toLowerCase())
+        ? (t.description || '').toLowerCase().includes(search.toLowerCase()) // ✅ FIX: optional chaining
         : true
     )
-    .sort(
-      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-    );
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const totalIncome = filteredTx
     .filter((t) => t.type === 'income')
@@ -76,6 +74,7 @@ export default function FlowPage() {
     background: 'white',
     outline: 'none',
     transition: 'border 0.2s',
+    boxSizing: 'border-box',
   };
 
   const filterContainerStyle: React.CSSProperties = {
@@ -224,7 +223,9 @@ export default function FlowPage() {
             }}
           >
             <p style={{ margin: 0 }}>
-              {search ? 'Tidak ada hasil untuk pencarian ini' : 'Belum ada transaksi'}
+              {search
+                ? 'Tidak ada hasil untuk pencarian ini'
+                : 'Belum ada transaksi'}
             </p>
           </div>
         ) : (
@@ -266,7 +267,7 @@ export default function FlowPage() {
                         margin: 0,
                       }}
                     >
-                      {tx.description}
+                      {tx.description || 'Tanpa Deskripsi'}
                     </p>
                     <p
                       style={{

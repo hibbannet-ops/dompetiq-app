@@ -4,8 +4,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
-  BarChart,
-  Bar,
   Line,
   XAxis,
   YAxis,
@@ -14,12 +12,20 @@ import {
   Legend,
   ResponsiveContainer,
   ComposedChart,
+  Bar,
 } from 'recharts';
 import { TrendingUp, TrendingDown, Target, Zap, Calendar } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 import { formatCurrency } from '@/lib/utils';
 
 type ChartView = 'daily' | 'monthly' | 'yearly';
+
+interface ChartDataItem {
+  label: string;
+  income: number;
+  expense: number;
+  net: number;
+}
 
 export default function GrowPage() {
   const { transactions, loadData } = useStore();
@@ -30,16 +36,10 @@ export default function GrowPage() {
   }, [loadData]);
 
   // ============ DATA PREPARATION ============
-  const chartData = useMemo(() => {
-    const data: Array<{
-      label: string;
-      income: number;
-      expense: number;
-      net: number;
-    }> = [];
+  const chartData = useMemo<ChartDataItem[]>(() => {
+    const data: ChartDataItem[] = [];
 
     if (view === 'daily') {
-      // 7 hari terakhir
       for (let i = 6; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
@@ -61,7 +61,6 @@ export default function GrowPage() {
         });
       }
     } else if (view === 'monthly') {
-      // 12 bulan terakhir
       for (let i = 11; i >= 0; i--) {
         const d = new Date();
         d.setMonth(d.getMonth() - i);
@@ -85,7 +84,6 @@ export default function GrowPage() {
         });
       }
     } else {
-      // Multi-tahun
       const years = [
         ...new Set(transactions.map((t) => new Date(t.date).getFullYear())),
       ].sort();
@@ -118,9 +116,10 @@ export default function GrowPage() {
   const totalIncome = chartData.reduce((s, d) => s + d.income, 0);
   const totalExpense = chartData.reduce((s, d) => s + d.expense, 0);
   const netSavings = totalIncome - totalExpense;
-  const avgPerPeriod = chartData.length > 0 ? totalExpense / chartData.length : 0;
+  const avgPerPeriod =
+    chartData.length > 0 ? totalExpense / chartData.length : 0;
 
-  // ============ STYLES (INLINE FALLBACK) ============
+  // ============ STYLES ============
   const containerStyle: React.CSSProperties = {
     display: 'flex',
     flexDirection: 'column',
@@ -171,6 +170,10 @@ export default function GrowPage() {
       : 'transparent',
     color: active ? 'white' : '#6b7280',
     boxShadow: active ? '0 4px 12px rgba(147, 51, 234, 0.3)' : 'none',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '4px',
   });
 
   const chartCardStyle: React.CSSProperties = {
@@ -206,6 +209,9 @@ export default function GrowPage() {
     opacity: 0.9,
     marginBottom: '4px',
     fontWeight: 500,
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
   };
 
   const statValueStyle: React.CSSProperties = {
@@ -240,6 +246,40 @@ export default function GrowPage() {
     return 'Saldo seimbang. Coba mulai sisihkan 10% untuk tabungan! 🎯';
   };
 
+  // ✅ FIX: Custom tooltip formatter dengan type yang benar
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      return (
+        <div
+          style={{
+            background: '#0f172a',
+            border: 'none',
+            borderRadius: '12px',
+            padding: '12px',
+            color: 'white',
+            fontSize: '12px',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+          }}
+        >
+          <p style={{ margin: '0 0 8px 0', color: '#94a3b8' }}>{label}</p>
+          {payload.map((entry: any, index: number) => (
+            <p
+              key={index}
+              style={{
+                margin: '4px 0',
+                color: entry.color || 'white',
+                fontWeight: 600,
+              }}
+            >
+              {entry.name}: {formatCurrency(Number(entry.value) || 0)}
+            </p>
+          ))}
+        </div>
+      );
+    }
+    return null;
+  };
+
   return (
     <div style={containerStyle}>
       {/* Header */}
@@ -260,21 +300,21 @@ export default function GrowPage() {
           style={getTabStyle(view === 'daily')}
           onClick={() => setView('daily')}
         >
-          <Calendar size={14} style={{ display: 'inline', marginRight: '4px' }} />
+          <Calendar size={14} />
           Harian
         </button>
         <button
           style={getTabStyle(view === 'monthly')}
           onClick={() => setView('monthly')}
         >
-          <Calendar size={14} style={{ display: 'inline', marginRight: '4px' }} />
+          <Calendar size={14} />
           Bulanan
         </button>
         <button
           style={getTabStyle(view === 'yearly')}
           onClick={() => setView('yearly')}
         >
-          <Calendar size={14} style={{ display: 'inline', marginRight: '4px' }} />
+          <Calendar size={14} />
           Tahunan
         </button>
       </div>
@@ -333,20 +373,10 @@ export default function GrowPage() {
                     ? `${(v / 1000000).toFixed(1)}jt`
                     : v >= 1000
                     ? `${(v / 1000).toFixed(0)}rb`
-                    : v
+                    : String(v)
                 }
               />
-              <Tooltip
-                contentStyle={{
-                  background: '#0f172a',
-                  border: 'none',
-                  borderRadius: '12px',
-                  color: 'white',
-                  fontSize: '12px',
-                }}
-                formatter={(value: number) => [formatCurrency(value), '']}
-                labelStyle={{ color: '#94a3b8' }}
-              />
+              <Tooltip content={<CustomTooltip />} />
               <Legend wrapperStyle={{ fontSize: '12px' }} />
               <Bar
                 dataKey="income"
@@ -385,7 +415,7 @@ export default function GrowPage() {
           )}
         >
           <div style={statLabelStyle}>
-            <TrendingUp size={14} style={{ display: 'inline', marginRight: '4px' }} />
+            <TrendingUp size={14} />
             Total Pemasukan
           </div>
           <p style={statValueStyle}>{formatCurrency(totalIncome)}</p>
@@ -400,7 +430,7 @@ export default function GrowPage() {
           )}
         >
           <div style={statLabelStyle}>
-            <TrendingDown size={14} style={{ display: 'inline', marginRight: '4px' }} />
+            <TrendingDown size={14} />
             Total Pengeluaran
           </div>
           <p style={statValueStyle}>{formatCurrency(totalExpense)}</p>
@@ -415,7 +445,7 @@ export default function GrowPage() {
           )}
         >
           <div style={statLabelStyle}>
-            <Target size={14} style={{ display: 'inline', marginRight: '4px' }} />
+            <Target size={14} />
             Net Savings
           </div>
           <p style={statValueStyle}>{formatCurrency(netSavings)}</p>
@@ -430,7 +460,7 @@ export default function GrowPage() {
           )}
         >
           <div style={statLabelStyle}>
-            <Zap size={14} style={{ display: 'inline', marginRight: '4px' }} />
+            <Zap size={14} />
             Rata-rata/{view === 'daily' ? 'Hari' : view === 'monthly' ? 'Bulan' : 'Tahun'}
           </div>
           <p style={statValueStyle}>{formatCurrency(avgPerPeriod)}</p>
