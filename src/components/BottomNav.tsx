@@ -3,15 +3,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, ArrowLeftRight, PiggyBank, TrendingUp, RefreshCw, Settings } from 'lucide-react';
+import { Home, ArrowLeftRight, PiggyBank, TrendingUp, Settings, Wallet } from 'lucide-react';
 
 const navItems = [
   { name: 'Home', href: '/', icon: Home },
+  { name: 'Akun', href: '/accounts', icon: Wallet },
   { name: 'Flow', href: '/flow', icon: ArrowLeftRight },
   { name: 'Vault', href: '/vault', icon: PiggyBank },
   { name: 'Grow', href: '/grow', icon: TrendingUp },
-  { name: 'Sync', href: '/sync', icon: RefreshCw },
-  { name: 'Settings', href: '/settings', icon: Settings },
+  { name: 'Set', href: '/settings', icon: Settings },
 ];
 
 export default function BottomNav() {
@@ -19,6 +19,7 @@ export default function BottomNav() {
 
   return (
     <nav
+      className="md:hidden"
       style={{
         position: 'fixed',
         bottom: 0,
@@ -26,8 +27,8 @@ export default function BottomNav() {
         right: 0,
         background: 'white',
         borderTop: '1px solid #e5e7eb',
-        padding: '8px 4px',
-        paddingBottom: 'calc(8px + env(safe-area-inset-bottom))',
+        padding: '6px 2px',
+        paddingBottom: 'calc(6px + env(safe-area-inset-bottom))',
         display: 'flex',
         justifyContent: 'space-around',
         alignItems: 'center',
@@ -46,16 +47,16 @@ export default function BottomNav() {
               flexDirection: 'column',
               alignItems: 'center',
               gap: '2px',
-              padding: '4px 6px',
+              padding: '4px 2px',
               borderRadius: '8px',
               textDecoration: 'none',
               transition: 'all 0.2s',
               flex: 1,
-              maxWidth: '64px',
+              maxWidth: '60px',
             }}
           >
             <item.icon
-              size={20}
+              size={19}
               strokeWidth={isActive ? 2.5 : 2}
               style={{
                 color: isActive ? '#9333ea' : '#9ca3af',
