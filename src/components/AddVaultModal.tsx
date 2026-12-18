@@ -3,7 +3,6 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 
 interface Props {

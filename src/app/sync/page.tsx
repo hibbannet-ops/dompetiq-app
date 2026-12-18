@@ -3,11 +3,22 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Smartphone, Download, Upload, Trash2, Shield, CheckCircle, Plus } from 'lucide-react';
+import { Download, Upload, Trash2, Shield, CheckCircle, Plus } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 
 export default function SyncPage() {
-  const { devices, loadData, addDevice, removeDevice, exportData, importData, resetAllData, accounts, transactions, vaults } = useStore();
+  const {
+    devices,
+    loadData,
+    addDevice,
+    removeDevice,
+    exportData,
+    importData,
+    resetAllData,
+    accounts,
+    transactions,
+    vaults,
+  } = useStore();
   const [isRegistering, setIsRegistering] = useState(false);
   const [deviceName, setDeviceName] = useState('');
   const [importStatus, setImportStatus] = useState<'idle' | 'success' | 'error'>('idle');
@@ -46,7 +57,7 @@ export default function SyncPage() {
       URL.revokeObjectURL(url);
       setExportStatus('success');
       setTimeout(() => setExportStatus('idle'), 3000);
-    } catch (error) {
+    } catch {
       setExportStatus('error');
       setTimeout(() => setExportStatus('idle'), 3000);
     }
@@ -61,7 +72,7 @@ export default function SyncPage() {
       await importData(text);
       setImportStatus('success');
       setTimeout(() => setImportStatus('idle'), 3000);
-    } catch (error) {
+    } catch {
       setImportStatus('error');
       setTimeout(() => setImportStatus('idle'), 3000);
     }
@@ -124,10 +135,7 @@ export default function SyncPage() {
     boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
   };
 
-  const actionCardStyle = (
-    gradient: string,
-    shadowColor: string
-  ): React.CSSProperties => ({
+  const actionCardStyle = (gradient: string, shadowColor: string): React.CSSProperties => ({
     background: gradient,
     borderRadius: '20px',
     padding: '24px',
@@ -203,16 +211,44 @@ export default function SyncPage() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginTop: '20px' }}>
-            <div style={{ background: 'rgba(255,255,255,0.15)', borderRadius: '12px', padding: '12px', backdropFilter: 'blur(8px)' }}>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr 1fr',
+              gap: '12px',
+              marginTop: '20px',
+            }}
+          >
+            <div
+              style={{
+                background: 'rgba(255,255,255,0.15)',
+                borderRadius: '12px',
+                padding: '12px',
+                backdropFilter: 'blur(8px)',
+              }}
+            >
               <p style={{ fontSize: '11px', opacity: 0.8, margin: '0 0 4px 0' }}>Akun</p>
               <p style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>{accounts.length}</p>
             </div>
-            <div style={{ background: 'rgba(255,255,255,0.15)', borderRadius: '12px', padding: '12px', backdropFilter: 'blur(8px)' }}>
+            <div
+              style={{
+                background: 'rgba(255,255,255,0.15)',
+                borderRadius: '12px',
+                padding: '12px',
+                backdropFilter: 'blur(8px)',
+              }}
+            >
               <p style={{ fontSize: '11px', opacity: 0.8, margin: '0 0 4px 0' }}>Transaksi</p>
               <p style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>{transactions.length}</p>
             </div>
-            <div style={{ background: 'rgba(255,255,255,0.15)', borderRadius: '12px', padding: '12px', backdropFilter: 'blur(8px)' }}>
+            <div
+              style={{
+                background: 'rgba(255,255,255,0.15)',
+                borderRadius: '12px',
+                padding: '12px',
+                backdropFilter: 'blur(8px)',
+              }}
+            >
               <p style={{ fontSize: '11px', opacity: 0.8, margin: '0 0 4px 0' }}>Celengan</p>
               <p style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>{vaults.length}</p>
             </div>
@@ -222,7 +258,14 @@ export default function SyncPage() {
 
       {/* Device List */}
       <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '12px',
+          }}
+        >
           <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', margin: 0 }}>
             📱 Perangkat Terdaftar ({devices.length}/3)
           </h3>
@@ -230,7 +273,8 @@ export default function SyncPage() {
             onClick={() => setIsRegistering(true)}
             disabled={devices.length >= 3}
             style={{
-              background: devices.length >= 3 ? '#e5e7eb' : 'linear-gradient(135deg, #9333ea, #ec4899)',
+              background:
+                devices.length >= 3 ? '#e5e7eb' : 'linear-gradient(135deg, #9333ea, #ec4899)',
               color: devices.length >= 3 ? '#9ca3af' : 'white',
               border: 'none',
               borderRadius: '10px',
@@ -248,7 +292,16 @@ export default function SyncPage() {
         </div>
 
         {devices.length === 0 ? (
-          <div style={{ background: 'white', padding: '32px', borderRadius: '16px', border: '1px solid #f3f4f6', textAlign: 'center', color: '#6b7280' }}>
+          <div
+            style={{
+              background: 'white',
+              padding: '32px',
+              borderRadius: '16px',
+              border: '1px solid #f3f4f6',
+              textAlign: 'center',
+              color: '#6b7280',
+            }}
+          >
             Belum ada perangkat terdaftar
           </div>
         ) : (
@@ -260,7 +313,18 @@ export default function SyncPage() {
                 animate={{ opacity: 1, y: 0 }}
                 style={deviceCardStyle}
               >
-                <div style={{ width: '40px', height: '40px', background: '#f3f4f6', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+                <div
+                  style={{
+                    width: '40px',
+                    height: '40px',
+                    background: '#f3f4f6',
+                    borderRadius: '10px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '20px',
+                  }}
+                >
                   {device.icon}
                 </div>
                 <div style={{ flex: 1 }}>
@@ -268,7 +332,10 @@ export default function SyncPage() {
                     {device.name}
                   </p>
                   <p style={{ fontSize: '12px', color: '#6b7280', margin: '2px 0 0 0' }}>
-                    Terdaftar: {device.registeredAt ? new Date(device.registeredAt).toLocaleDateString('id-ID') : 'Baru saja'}
+                    Terdaftar:{' '}
+                    {device.registeredAt
+                      ? new Date(device.registeredAt).toLocaleDateString('id-ID')
+                      : 'Baru saja'}
                   </p>
                 </div>
                 <button
@@ -313,10 +380,23 @@ export default function SyncPage() {
             onClick={() => setIsRegistering(false)}
           >
             <div
-              style={{ background: 'white', borderRadius: '20px', padding: '24px', width: '100%', maxWidth: '400px' }}
+              style={{
+                background: 'white',
+                borderRadius: '20px',
+                padding: '24px',
+                width: '100%',
+                maxWidth: '400px',
+              }}
               onClick={(e) => e.stopPropagation()}
             >
-              <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '16px', color: '#0f172a' }}>
+              <h3
+                style={{
+                  fontSize: '18px',
+                  fontWeight: 700,
+                  marginBottom: '16px',
+                  color: '#0f172a',
+                }}
+              >
                 Daftarkan Perangkat
               </h3>
               <input
@@ -324,18 +404,45 @@ export default function SyncPage() {
                 placeholder="Nama perangkat (misal: HP Saya)"
                 value={deviceName}
                 onChange={(e) => setDeviceName(e.target.value)}
-                style={{ width: '100%', padding: '12px', border: '1px solid #e5e7eb', borderRadius: '10px', fontSize: '14px', marginBottom: '16px', outline: 'none', boxSizing: 'border-box' }}
+                style={{
+                  width: '100%',
+                  padding: '12px',
+                  border: '1px solid #e5e7eb',
+                  borderRadius: '10px',
+                  fontSize: '14px',
+                  marginBottom: '16px',
+                  outline: 'none',
+                  boxSizing: 'border-box',
+                }}
               />
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button
                   onClick={() => setIsRegistering(false)}
-                  style={{ flex: 1, padding: '12px', background: '#f3f4f6', color: '#6b7280', border: 'none', borderRadius: '10px', fontWeight: 600, cursor: 'pointer' }}
+                  style={{
+                    flex: 1,
+                    padding: '12px',
+                    background: '#f3f4f6',
+                    color: '#6b7280',
+                    border: 'none',
+                    borderRadius: '10px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
                 >
                   Batal
                 </button>
                 <button
                   onClick={handleRegisterDevice}
-                  style={{ flex: 1, padding: '12px', background: 'linear-gradient(135deg, #9333ea, #ec4899)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 600, cursor: 'pointer' }}
+                  style={{
+                    flex: 1,
+                    padding: '12px',
+                    background: 'linear-gradient(135deg, #9333ea, #ec4899)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '10px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
                 >
                   Simpan
                 </button>
@@ -351,13 +458,25 @@ export default function SyncPage() {
           initial={{ opacity: 1, scale: 1 }}
           animate={{ opacity: 1, scale: 1 }}
           onClick={handleExport}
-          style={actionCardStyle('linear-gradient(135deg, #10b981, #059669)', 'rgba(16, 185, 129, 0.3)')}
+          style={actionCardStyle(
+            'linear-gradient(135deg, #10b981, #059669)',
+            'rgba(16, 185, 129, 0.3)'
+          )}
         >
           <Download size={32} style={{ marginBottom: '12px' }} />
           <h4 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 4px 0' }}>Backup</h4>
           <p style={{ fontSize: '12px', opacity: 0.9, margin: 0 }}>Download data JSON</p>
           {exportStatus === 'success' && (
-            <div style={{ position: 'absolute', top: '12px', right: '12px', background: 'rgba(255,255,255,0.3)', borderRadius: '50%', padding: '4px' }}>
+            <div
+              style={{
+                position: 'absolute',
+                top: '12px',
+                right: '12px',
+                background: 'rgba(255,255,255,0.3)',
+                borderRadius: '50%',
+                padding: '4px',
+              }}
+            >
               <CheckCircle size={16} />
             </div>
           )}
@@ -367,20 +486,38 @@ export default function SyncPage() {
           initial={{ opacity: 1, scale: 1 }}
           animate={{ opacity: 1, scale: 1 }}
           onClick={() => fileInputRef.current?.click()}
-          style={actionCardStyle('linear-gradient(135deg, #f59e0b, #d97706)', 'rgba(245, 158, 11, 0.3)')}
+          style={actionCardStyle(
+            'linear-gradient(135deg, #f59e0b, #d97706)',
+            'rgba(245, 158, 11, 0.3)'
+          )}
         >
           <Upload size={32} style={{ marginBottom: '12px' }} />
           <h4 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 4px 0' }}>Restore</h4>
           <p style={{ fontSize: '12px', opacity: 0.9, margin: 0 }}>Import dari file JSON</p>
           {importStatus === 'success' && (
-            <div style={{ position: 'absolute', top: '12px', right: '12px', background: 'rgba(255,255,255,0.3)', borderRadius: '50%', padding: '4px' }}>
+            <div
+              style={{
+                position: 'absolute',
+                top: '12px',
+                right: '12px',
+                background: 'rgba(255,255,255,0.3)',
+                borderRadius: '50%',
+                padding: '4px',
+              }}
+            >
               <CheckCircle size={16} />
             </div>
           )}
         </motion.div>
       </div>
 
-      <input ref={fileInputRef} type="file" accept=".json" onChange={handleImport} style={{ display: 'none' }} />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".json"
+        onChange={handleImport}
+        style={{ display: 'none' }}
+      />
 
       {/* Security Info */}
       <div style={infoBoxStyle}>
@@ -389,7 +526,15 @@ export default function SyncPage() {
           <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#0c4a6e', margin: '0 0 4px 0' }}>
             🔐 Keamanan Data
           </h4>
-          <ul style={{ fontSize: '12px', color: '#075985', margin: 0, paddingLeft: '16px', lineHeight: 1.6 }}>
+          <ul
+            style={{
+              fontSize: '12px',
+              color: '#075985',
+              margin: 0,
+              paddingLeft: '16px',
+              lineHeight: 1.6,
+            }}
+          >
             <li>Data tersimpan 100% lokal di perangkat</li>
             <li>Tidak ada data yang dikirim ke server</li>
             <li>Backup file bisa disimpan di Google Drive/USB</li>
@@ -399,13 +544,33 @@ export default function SyncPage() {
       </div>
 
       {/* Danger Zone */}
-      <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '16px', padding: '20px' }}>
+      <div
+        style={{
+          background: '#fef2f2',
+          border: '1px solid #fecaca',
+          borderRadius: '16px',
+          padding: '20px',
+        }}
+      >
         <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#991b1b', margin: '0 0 12px 0' }}>
           ⚠️ Danger Zone
         </h4>
         <button
           onClick={handleReset}
-          style={{ width: '100%', padding: '12px', background: '#dc2626', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+          style={{
+            width: '100%',
+            padding: '12px',
+            background: '#dc2626',
+            color: 'white',
+            border: 'none',
+            borderRadius: '10px',
+            fontWeight: 600,
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
+          }}
         >
           <Trash2 size={16} /> Reset Semua Data
         </button>

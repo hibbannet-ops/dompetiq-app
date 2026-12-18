@@ -79,10 +79,7 @@ export default function VaultPage() {
     margin: '12px 0',
   };
 
-  const actionBtnStyle = (
-    bg: string,
-    color: string
-  ): React.CSSProperties => ({
+  const actionBtnStyle = (bg: string, color: string): React.CSSProperties => ({
     flex: 1,
     padding: '10px',
     border: 'none',
@@ -129,7 +126,14 @@ export default function VaultPage() {
           }}
         />
         <div style={{ position: 'relative', zIndex: 10 }}>
-          <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: '14px', fontWeight: 500, margin: '0 0 8px 0' }}>
+          <p
+            style={{
+              color: 'rgba(255,255,255,0.85)',
+              fontSize: '14px',
+              fontWeight: 500,
+              margin: '0 0 8px 0',
+            }}
+          >
             Total Terkumpul
           </p>
           <h2 style={{ fontSize: '36px', fontWeight: 800, margin: '0 0 12px 0' }}>
@@ -190,10 +194,19 @@ export default function VaultPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   style={vaultCardStyle}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                      marginBottom: '12px',
+                    }}
+                  >
                     <div>
                       <div style={{ fontSize: '32px', marginBottom: '4px' }}>{vault.emoji}</div>
-                      <h4 style={{ fontWeight: 700, color: '#0f172a', fontSize: '15px', margin: 0 }}>
+                      <h4
+                        style={{ fontWeight: 700, color: '#0f172a', fontSize: '15px', margin: 0 }}
+                      >
                         {vault.name}
                       </h4>
                     </div>
@@ -214,7 +227,15 @@ export default function VaultPage() {
                     />
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#6b7280', marginBottom: '12px' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      fontSize: '12px',
+                      color: '#6b7280',
+                      marginBottom: '12px',
+                    }}
+                  >
                     <span style={{ fontWeight: 600, color: '#9333ea' }}>
                       {formatCurrency(vault.current)}
                     </span>
@@ -274,10 +295,7 @@ export default function VaultPage() {
         <Plus size={28} strokeWidth={2.5} />
       </button>
 
-      <AddVaultModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-      />
+      <AddVaultModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );
 }

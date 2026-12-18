@@ -3,9 +3,8 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, TrendingUp, TrendingDown } from 'lucide-react';
+import { TrendingUp, TrendingDown } from 'lucide-react';
 import { useStore } from '@/store/useStore';
-import { formatCurrency } from '@/lib/utils';
 
 interface Props {
   isOpen: boolean;
@@ -24,7 +23,7 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
 
     // Default ke akun pertama (Kas) untuk prototype ini
     const defaultAccount = accounts[0]?.id || '';
-    const defaultCategory = categories.find(c => c.type === type)?.id || '';
+    const defaultCategory = categories.find((c) => c.type === type)?.id || '';
 
     await addTransaction({
       type,
@@ -100,16 +99,8 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
     border: 'none',
     cursor: 'pointer',
     transition: 'all 0.2s',
-    background: active
-      ? isExpense
-        ? '#fee2e2'
-        : '#dcfce7'
-      : '#f3f4f6',
-    color: active
-      ? isExpense
-        ? '#dc2626'
-        : '#16a34a'
-      : '#6b7280',
+    background: active ? (isExpense ? '#fee2e2' : '#dcfce7') : '#f3f4f6',
+    color: active ? (isExpense ? '#dc2626' : '#16a34a') : '#6b7280',
   });
 
   const formGroupStyle: React.CSSProperties = {

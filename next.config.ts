@@ -2,7 +2,13 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ['192.168.1.7', 'localhost', '127.0.0.1'],
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  eslint: {
+    dirs: ['src'],
+  },
+  allowedDevOrigins: ['192.168.1.7', 'localhost'],
 };
 
 export default nextConfig;

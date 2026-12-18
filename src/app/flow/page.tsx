@@ -48,10 +48,7 @@ export default function FlowPage() {
     gap: '12px',
   };
 
-  const summaryBoxStyle = (
-    bg: string,
-    color: string
-  ): React.CSSProperties => ({
+  const summaryBoxStyle = (bg: string, color: string): React.CSSProperties => ({
     background: bg,
     borderRadius: '16px',
     padding: '16px',
@@ -95,9 +92,7 @@ export default function FlowPage() {
     fontSize: '13px',
     fontWeight: 600,
     transition: 'all 0.2s',
-    background: active
-      ? 'linear-gradient(135deg, #9333ea 0%, #ec4899 100%)'
-      : 'transparent',
+    background: active ? 'linear-gradient(135deg, #9333ea 0%, #ec4899 100%)' : 'transparent',
     color: active ? 'white' : '#6b7280',
   });
 
@@ -149,9 +144,7 @@ export default function FlowPage() {
           >
             Total Masuk
           </div>
-          <div style={{ fontSize: '18px', fontWeight: 800 }}>
-            {formatCurrency(totalIncome)}
-          </div>
+          <div style={{ fontSize: '18px', fontWeight: 800 }}>{formatCurrency(totalIncome)}</div>
         </div>
         <div style={summaryBoxStyle('#fee2e2', '#991b1b')}>
           <div
@@ -164,9 +157,7 @@ export default function FlowPage() {
           >
             Total Keluar
           </div>
-          <div style={{ fontSize: '18px', fontWeight: 800 }}>
-            {formatCurrency(totalExpense)}
-          </div>
+          <div style={{ fontSize: '18px', fontWeight: 800 }}>{formatCurrency(totalExpense)}</div>
         </div>
       </div>
 
@@ -192,22 +183,13 @@ export default function FlowPage() {
 
       {/* Filter Tabs */}
       <div style={filterContainerStyle}>
-        <button
-          style={getFilterStyle(filter === 'all')}
-          onClick={() => setFilter('all')}
-        >
+        <button style={getFilterStyle(filter === 'all')} onClick={() => setFilter('all')}>
           Semua
         </button>
-        <button
-          style={getFilterStyle(filter === 'income')}
-          onClick={() => setFilter('income')}
-        >
+        <button style={getFilterStyle(filter === 'income')} onClick={() => setFilter('income')}>
           Masuk
         </button>
-        <button
-          style={getFilterStyle(filter === 'expense')}
-          onClick={() => setFilter('expense')}
-        >
+        <button style={getFilterStyle(filter === 'expense')} onClick={() => setFilter('expense')}>
           Keluar
         </button>
       </div>
@@ -223,9 +205,7 @@ export default function FlowPage() {
             }}
           >
             <p style={{ margin: 0 }}>
-              {search
-                ? 'Tidak ada hasil untuk pencarian ini'
-                : 'Belum ada transaksi'}
+              {search ? 'Tidak ada hasil untuk pencarian ini' : 'Belum ada transaksi'}
             </p>
           </div>
         ) : (
@@ -252,11 +232,7 @@ export default function FlowPage() {
                       color: isIncome ? '#16a34a' : '#dc2626',
                     }}
                   >
-                    {isIncome ? (
-                      <TrendingUp size={20} />
-                    ) : (
-                      <TrendingDown size={20} />
-                    )}
+                    {isIncome ? <TrendingUp size={20} /> : <TrendingDown size={20} />}
                   </div>
                   <div>
                     <p

@@ -54,9 +54,7 @@ export const useStore = create<AppState>((set, get) => ({
     const account = await db.accounts.get(tx.accountId);
     if (account) {
       const newBalance =
-        tx.type === 'income'
-          ? account.balance + tx.amount
-          : account.balance - tx.amount;
+        tx.type === 'income' ? account.balance + tx.amount : account.balance - tx.amount;
       await db.accounts.update(tx.accountId, { balance: newBalance });
     }
 
@@ -83,19 +81,19 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   addDevice: async (device) => {
-  const currentDevices = await db.devices.toArray();
-  if (currentDevices.length >= 3) {
-    return false;
-  }
-  const newDevice: Device = {
-    ...device,
-    id: generateId(),
-    registeredAt: new Date(), // ✅ Auto-generate
-  };
-  await db.devices.add(newDevice);
-  await get().loadData();
-  return true;
-},
+    const currentDevices = await db.devices.toArray();
+    if (currentDevices.length >= 3) {
+      return false;
+    }
+    const newDevice: Device = {
+      ...device,
+      id: generateId(),
+      registeredAt: new Date(), // ✅ Auto-generate
+    };
+    await db.devices.add(newDevice);
+    await get().loadData();
+    return true;
+  },
 
   removeDevice: async (id) => {
     await db.devices.delete(id);

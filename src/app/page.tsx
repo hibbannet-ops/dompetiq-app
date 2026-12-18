@@ -20,16 +20,14 @@ export default function Dashboard() {
       await loadData();
     };
     initApp();
-  }, []);
+  }, [loadData]); // ✅ Tambahkan loadData ke dependency array
 
   // Hitung Total Saldo
   const totalBalance = accounts.reduce((sum, acc) => sum + acc.balance, 0);
 
   // Hitung Arus Hari Ini
   const today = new Date().toDateString();
-  const todayTransactions = transactions.filter(
-    (t) => new Date(t.date).toDateString() === today
-  );
+  const todayTransactions = transactions.filter((t) => new Date(t.date).toDateString() === today);
   const todayIncome = todayTransactions
     .filter((t) => t.type === 'income')
     .reduce((sum, t) => sum + t.amount, 0);
@@ -61,10 +59,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div
-      className="space-y-6"
-      style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
-    >
+    <div className="space-y-6" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* ============ HEADER ============ */}
       <motion.div
         initial={{ opacity: 1, y: 0 }}
@@ -98,8 +93,7 @@ export default function Dashboard() {
         animate={{ opacity: 1, scale: 1 }}
         className="bg-gradient-to-br from-primary-600 via-accent-500 to-orange-400 rounded-3xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden"
         style={{
-          background:
-            'linear-gradient(135deg, #9333ea 0%, #ec4899 50%, #f97316 100%)',
+          background: 'linear-gradient(135deg, #9333ea 0%, #ec4899 50%, #f97316 100%)',
           borderRadius: '24px',
           padding: '28px',
           color: 'white',
@@ -352,10 +346,7 @@ export default function Dashboard() {
       </button>
 
       {/* ============ MODAL TAMBAH TRANSAKSI ============ */}
-      <AddTransactionModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-      />
+      <AddTransactionModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );
 }

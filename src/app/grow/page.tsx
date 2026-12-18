@@ -13,6 +13,7 @@ import {
   ResponsiveContainer,
   ComposedChart,
   Bar,
+  type TooltipProps,
 } from 'recharts';
 import { TrendingUp, TrendingDown, Target, Zap, Calendar } from 'lucide-react';
 import { useStore } from '@/store/useStore';
@@ -25,6 +26,44 @@ interface ChartDataItem {
   income: number;
   expense: number;
   net: number;
+}
+
+// ✅ CustomTooltip di LUAR komponen (tidak dibuat saat render)
+function CustomTooltip({ active, payload, label }: TooltipProps<number, string>) {
+  if (!active || !payload || payload.length === 0) {
+    return null;
+  }
+
+  return (
+    <div
+      style={{
+        background: '#0f172a',
+        border: 'none',
+        borderRadius: '12px',
+        padding: '12px',
+        color: 'white',
+        fontSize: '12px',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+      }}
+    >
+      <p style={{ margin: '0 0 8px 0', color: '#94a3b8' }}>{label}</p>
+      {payload.map((entry, index) => {
+        const value = entry.value ?? 0;
+        return (
+          <p
+            key={index}
+            style={{
+              margin: '4px 0',
+              color: entry.color || 'white',
+              fontWeight: 600,
+            }}
+          >
+            {entry.name}: {formatCurrency(value)}
+          </p>
+        );
+      })}
+    </div>
+  );
 }
 
 export default function GrowPage() {
@@ -44,15 +83,9 @@ export default function GrowPage() {
         const d = new Date();
         d.setDate(d.getDate() - i);
         const dateStr = d.toDateString();
-        const dayTx = transactions.filter(
-          (t) => new Date(t.date).toDateString() === dateStr
-        );
-        const income = dayTx
-          .filter((t) => t.type === 'income')
-          .reduce((s, t) => s + t.amount, 0);
-        const expense = dayTx
-          .filter((t) => t.type === 'expense')
-          .reduce((s, t) => s + t.amount, 0);
+        const dayTx = transactions.filter((t) => new Date(t.date).toDateString() === dateStr);
+        const income = dayTx.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+        const expense = dayTx.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
         data.push({
           label: d.toLocaleDateString('id-ID', { weekday: 'short' }),
           income,
@@ -70,9 +103,7 @@ export default function GrowPage() {
           const td = new Date(t.date);
           return td.getFullYear() === year && td.getMonth() === month;
         });
-        const income = monthTx
-          .filter((t) => t.type === 'income')
-          .reduce((s, t) => s + t.amount, 0);
+        const income = monthTx.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0);
         const expense = monthTx
           .filter((t) => t.type === 'expense')
           .reduce((s, t) => s + t.amount, 0);
@@ -84,19 +115,13 @@ export default function GrowPage() {
         });
       }
     } else {
-      const years = [
-        ...new Set(transactions.map((t) => new Date(t.date).getFullYear())),
-      ].sort();
+      const years = [...new Set(transactions.map((t) => new Date(t.date).getFullYear()))].sort();
       if (years.length === 0) {
         years.push(new Date().getFullYear());
       }
       years.forEach((y) => {
-        const yearTx = transactions.filter(
-          (t) => new Date(t.date).getFullYear() === y
-        );
-        const income = yearTx
-          .filter((t) => t.type === 'income')
-          .reduce((s, t) => s + t.amount, 0);
+        const yearTx = transactions.filter((t) => new Date(t.date).getFullYear() === y);
+        const income = yearTx.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0);
         const expense = yearTx
           .filter((t) => t.type === 'expense')
           .reduce((s, t) => s + t.amount, 0);
@@ -116,8 +141,34 @@ export default function GrowPage() {
   const totalIncome = chartData.reduce((s, d) => s + d.income, 0);
   const totalExpense = chartData.reduce((s, d) => s + d.expense, 0);
   const netSavings = totalIncome - totalExpense;
-  const avgPerPeriod =
-    chartData.length > 0 ? totalExpense / chartData.length : 0;
+  const avgPerPeriod = chartData.length > 0 ? totalExpense / chartData.length : 0;
+
+  // ============ INSIGHT TEXT ============
+  const getInsight = (): string => {
+    if (totalIncome === 0 && totalExpense === 0) {
+      return 'Mulai catat transaksi untuk melihat insight keuanganmu!';
+    }
+    if (netSavings > 0) {
+      const savingsRate = ((netSavings / totalIncome) * 100).toFixed(1);
+      return `Keren! Kamu berhasil menabung ${savingsRate}% dari pemasukan. Pertahankan!`;
+    }
+    if (netSavings < 0) {
+      return 'Pengeluaranmu lebih besar dari pemasukan. Yuk cek kategori mana yang bisa dihemat!';
+    }
+    return 'Saldo seimbang. Coba mulai sisihkan 10% untuk tabungan!';
+  };
+
+  const getPeriodLabel = (): string => {
+    if (view === 'daily') return '7 Hari Terakhir';
+    if (view === 'monthly') return '12 Bulan Terakhir';
+    return 'Perbandingan Tahunan';
+  };
+
+  const getAvgLabel = (): string => {
+    if (view === 'daily') return 'Rata-rata per Hari';
+    if (view === 'monthly') return 'Rata-rata per Bulan';
+    return 'Rata-rata per Tahun';
+  };
 
   // ============ STYLES ============
   const containerStyle: React.CSSProperties = {
@@ -165,9 +216,7 @@ export default function GrowPage() {
     fontWeight: 600,
     fontSize: '14px',
     transition: 'all 0.2s ease',
-    background: active
-      ? 'linear-gradient(135deg, #9333ea 0%, #ec4899 100%)'
-      : 'transparent',
+    background: active ? 'linear-gradient(135deg, #9333ea 0%, #ec4899 100%)' : 'transparent',
     color: active ? 'white' : '#6b7280',
     boxShadow: active ? '0 4px 12px rgba(147, 51, 234, 0.3)' : 'none',
     display: 'flex',
@@ -191,10 +240,7 @@ export default function GrowPage() {
     gap: '12px',
   };
 
-  const statCardStyle = (
-    gradient: string,
-    shadowColor: string
-  ): React.CSSProperties => ({
+  const statCardStyle = (gradient: string, shadowColor: string): React.CSSProperties => ({
     background: gradient,
     borderRadius: '16px',
     padding: '16px',
@@ -231,72 +277,18 @@ export default function GrowPage() {
     gap: '12px',
   };
 
-  // ============ INSIGHT TEXT ============
-  const getInsight = () => {
-    if (totalIncome === 0 && totalExpense === 0) {
-      return 'Mulai catat transaksi untuk melihat insight keuanganmu! 📝';
-    }
-    if (netSavings > 0) {
-      const savingsRate = ((netSavings / totalIncome) * 100).toFixed(1);
-      return `Keren! Kamu berhasil menabung ${savingsRate}% dari pemasukan. Pertahankan! 🎉`;
-    }
-    if (netSavings < 0) {
-      return 'Pengeluaranmu lebih besar dari pemasukan. Yuk cek kategori mana yang bisa dihemat! 💡';
-    }
-    return 'Saldo seimbang. Coba mulai sisihkan 10% untuk tabungan! 🎯';
-  };
-
-  // ✅ FIX: Custom tooltip formatter dengan type yang benar
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      return (
-        <div
-          style={{
-            background: '#0f172a',
-            border: 'none',
-            borderRadius: '12px',
-            padding: '12px',
-            color: 'white',
-            fontSize: '12px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
-          }}
-        >
-          <p style={{ margin: '0 0 8px 0', color: '#94a3b8' }}>{label}</p>
-          {payload.map((entry: any, index: number) => (
-            <p
-              key={index}
-              style={{
-                margin: '4px 0',
-                color: entry.color || 'white',
-                fontWeight: 600,
-              }}
-            >
-              {entry.name}: {formatCurrency(Number(entry.value) || 0)}
-            </p>
-          ))}
-        </div>
-      );
-    }
-    return null;
-  };
-
   return (
     <div style={containerStyle}>
       {/* Header */}
-      <motion.div
-        initial={{ opacity: 1, y: 0 }}
-        animate={{ opacity: 1, y: 0 }}
-        style={headerStyle}
-      >
+      <motion.div initial={{ opacity: 1, y: 0 }} animate={{ opacity: 1, y: 0 }} style={headerStyle}>
         <h1 style={titleStyle}>📊 Grow (Pertumbuhan)</h1>
-        <p style={subtitleStyle}>
-          Pantau tren keuanganmu harian, bulanan, dan tahunan
-        </p>
+        <p style={subtitleStyle}>Pantau tren keuanganmu harian, bulanan, dan tahunan</p>
       </motion.div>
 
       {/* Tab Switcher */}
       <div style={tabContainerStyle}>
         <button
+          type="button"
           style={getTabStyle(view === 'daily')}
           onClick={() => setView('daily')}
         >
@@ -304,6 +296,7 @@ export default function GrowPage() {
           Harian
         </button>
         <button
+          type="button"
           style={getTabStyle(view === 'monthly')}
           onClick={() => setView('monthly')}
         >
@@ -311,6 +304,7 @@ export default function GrowPage() {
           Bulanan
         </button>
         <button
+          type="button"
           style={getTabStyle(view === 'yearly')}
           onClick={() => setView('yearly')}
         >
@@ -334,11 +328,7 @@ export default function GrowPage() {
             marginTop: 0,
           }}
         >
-          {view === 'daily'
-            ? '7 Hari Terakhir'
-            : view === 'monthly'
-            ? '12 Bulan Terakhir'
-            : 'Perbandingan Tahunan'}
+          {getPeriodLabel()}
         </h3>
         <div style={{ width: '100%', height: '280px' }}>
           <ResponsiveContainer width="100%" height="100%">
@@ -358,23 +348,16 @@ export default function GrowPage() {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
-              <XAxis
-                dataKey="label"
-                stroke="#9ca3af"
-                fontSize={12}
-                tickLine={false}
-              />
+              <XAxis dataKey="label" stroke="#9ca3af" fontSize={12} tickLine={false} />
               <YAxis
                 stroke="#9ca3af"
                 fontSize={11}
                 tickLine={false}
-                tickFormatter={(v) =>
-                  v >= 1000000
-                    ? `${(v / 1000000).toFixed(1)}jt`
-                    : v >= 1000
-                    ? `${(v / 1000).toFixed(0)}rb`
-                    : String(v)
-                }
+                tickFormatter={(v) => {
+                  if (v >= 1000000) return `${(v / 1000000).toFixed(1)}jt`;
+                  if (v >= 1000) return `${(v / 1000).toFixed(0)}rb`;
+                  return String(v);
+                }}
               />
               <Tooltip content={<CustomTooltip />} />
               <Legend wrapperStyle={{ fontSize: '12px' }} />
@@ -461,7 +444,7 @@ export default function GrowPage() {
         >
           <div style={statLabelStyle}>
             <Zap size={14} />
-            Rata-rata/{view === 'daily' ? 'Hari' : view === 'monthly' ? 'Bulan' : 'Tahun'}
+            {getAvgLabel()}
           </div>
           <p style={statValueStyle}>{formatCurrency(avgPerPeriod)}</p>
         </motion.div>

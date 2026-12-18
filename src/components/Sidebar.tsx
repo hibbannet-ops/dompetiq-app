@@ -3,7 +3,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, ArrowLeftRight, PiggyBank, TrendingUp, RefreshCw, Settings, Wallet } from 'lucide-react';
+import {
+  Home,
+  ArrowLeftRight,
+  PiggyBank,
+  TrendingUp,
+  RefreshCw,
+  Settings,
+  Wallet,
+} from 'lucide-react';
 
 const navItems = [
   { name: 'Dashboard', href: '/', icon: Home },
