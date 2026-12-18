@@ -3,13 +3,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, ArrowLeftRight, PiggyBank, TrendingUp, Settings } from 'lucide-react';
+import { Home, ArrowLeftRight, PiggyBank, TrendingUp, RefreshCw, Settings } from 'lucide-react';
 
 const navItems = [
   { name: 'Home', href: '/', icon: Home },
   { name: 'Flow', href: '/flow', icon: ArrowLeftRight },
   { name: 'Vault', href: '/vault', icon: PiggyBank },
   { name: 'Grow', href: '/grow', icon: TrendingUp },
+  { name: 'Sync', href: '/sync', icon: RefreshCw },
   { name: 'Settings', href: '/settings', icon: Settings },
 ];
 
@@ -17,19 +18,59 @@ export default function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-2 flex justify-between items-center z-40">
+    <nav
+      style={{
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        background: 'white',
+        borderTop: '1px solid #e5e7eb',
+        padding: '8px 4px',
+        paddingBottom: 'calc(8px + env(safe-area-inset-bottom))',
+        display: 'flex',
+        justifyContent: 'space-around',
+        alignItems: 'center',
+        zIndex: 40,
+        boxShadow: '0 -2px 10px rgba(0,0,0,0.05)',
+      }}
+    >
       {navItems.map((item) => {
         const isActive = pathname === item.href;
         return (
           <Link
             key={item.name}
             href={item.href}
-            className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-colors ${
-              isActive ? 'text-primary-600' : 'text-gray-400'
-            }`}
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '2px',
+              padding: '4px 6px',
+              borderRadius: '8px',
+              textDecoration: 'none',
+              transition: 'all 0.2s',
+              flex: 1,
+              maxWidth: '64px',
+            }}
           >
-            <item.icon size={22} strokeWidth={isActive ? 2.5 : 2} />
-            <span className="text-[10px] font-semibold">{item.name}</span>
+            <item.icon
+              size={20}
+              strokeWidth={isActive ? 2.5 : 2}
+              style={{
+                color: isActive ? '#9333ea' : '#9ca3af',
+              }}
+            />
+            <span
+              style={{
+                fontSize: '9px',
+                fontWeight: 600,
+                color: isActive ? '#9333ea' : '#9ca3af',
+                lineHeight: 1,
+              }}
+            >
+              {item.name}
+            </span>
           </Link>
         );
       })}
