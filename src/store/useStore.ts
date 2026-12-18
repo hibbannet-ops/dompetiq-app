@@ -83,19 +83,19 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   addDevice: async (device) => {
-    const currentDevices = await db.devices.toArray();
-    if (currentDevices.length >= 3) {
-      return false; // Max 3 devices
-    }
-    const newDevice: Device = {
-      ...device,
-      id: generateId(),
-      registeredAt: new Date(),
-    };
-    await db.devices.add(newDevice);
-    await get().loadData();
-    return true;
-  },
+  const currentDevices = await db.devices.toArray();
+  if (currentDevices.length >= 3) {
+    return false;
+  }
+  const newDevice: Device = {
+    ...device,
+    id: generateId(),
+    registeredAt: new Date(), // ✅ Auto-generate
+  };
+  await db.devices.add(newDevice);
+  await get().loadData();
+  return true;
+},
 
   removeDevice: async (id) => {
     await db.devices.delete(id);

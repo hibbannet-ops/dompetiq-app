@@ -33,6 +33,7 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
       categoryId: defaultCategory,
       description,
       date: new Date(),
+      createdAt: new Date(), // ✅ FIX: Tambahkan createdAt
     });
 
     // Reset & Close
@@ -40,6 +41,130 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
     setDescription('');
     onClose();
   };
+
+  // ============ STYLES ============
+  const backdropStyle: React.CSSProperties = {
+    position: 'fixed',
+    inset: 0,
+    background: 'rgba(0,0,0,0.5)',
+    backdropFilter: 'blur(4px)',
+    WebkitBackdropFilter: 'blur(4px)',
+    zIndex: 50,
+    display: 'flex',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  };
+
+  const sheetStyle: React.CSSProperties = {
+    background: 'white',
+    borderRadius: '24px 24px 0 0',
+    padding: '24px',
+    width: '100%',
+    maxWidth: '672px',
+    margin: '0 auto',
+    zIndex: 51,
+  };
+
+  const handleStyle: React.CSSProperties = {
+    width: '48px',
+    height: '6px',
+    background: '#d1d5db',
+    borderRadius: '9999px',
+    margin: '0 auto 24px auto',
+  };
+
+  const titleStyle: React.CSSProperties = {
+    fontSize: '20px',
+    fontWeight: 700,
+    color: '#0f172a',
+    marginBottom: '16px',
+    marginTop: 0,
+  };
+
+  const typeToggleStyle: React.CSSProperties = {
+    display: 'flex',
+    gap: '8px',
+    marginBottom: '16px',
+  };
+
+  const getTypeBtnStyle = (active: boolean, isExpense: boolean): React.CSSProperties => ({
+    flex: 1,
+    padding: '12px',
+    borderRadius: '12px',
+    fontWeight: 600,
+    fontSize: '14px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '8px',
+    border: 'none',
+    cursor: 'pointer',
+    transition: 'all 0.2s',
+    background: active
+      ? isExpense
+        ? '#fee2e2'
+        : '#dcfce7'
+      : '#f3f4f6',
+    color: active
+      ? isExpense
+        ? '#dc2626'
+        : '#16a34a'
+      : '#6b7280',
+  });
+
+  const formGroupStyle: React.CSSProperties = {
+    marginBottom: '14px',
+  };
+
+  const labelStyle: React.CSSProperties = {
+    display: 'block',
+    fontSize: '13px',
+    fontWeight: 600,
+    color: '#374151',
+    marginBottom: '6px',
+  };
+
+  const amountInputStyle: React.CSSProperties = {
+    width: '100%',
+    padding: '16px',
+    fontSize: '20px',
+    fontWeight: 700,
+    border: '1px solid #e5e7eb',
+    borderRadius: '12px',
+    outline: 'none',
+    transition: 'border 0.2s',
+    boxSizing: 'border-box',
+  };
+
+  const inputStyle: React.CSSProperties = {
+    width: '100%',
+    padding: '12px 14px',
+    border: '1px solid #e5e7eb',
+    borderRadius: '12px',
+    fontSize: '14px',
+    outline: 'none',
+    transition: 'border 0.2s',
+    boxSizing: 'border-box',
+  };
+
+  const submitBtnStyle = (isExpense: boolean): React.CSSProperties => ({
+    width: '100%',
+    padding: '14px',
+    border: 'none',
+    borderRadius: '12px',
+    fontWeight: 700,
+    fontSize: '15px',
+    color: 'white',
+    cursor: 'pointer',
+    background: isExpense
+      ? 'linear-gradient(135deg, #ef4444, #ec4899)'
+      : 'linear-gradient(135deg, #10b981, #059669)',
+    boxShadow: isExpense
+      ? '0 4px 12px rgba(239, 68, 68, 0.3)'
+      : '0 4px 12px rgba(16, 185, 129, 0.3)',
+    transition: 'transform 0.15s',
+    marginTop: '16px',
+  });
 
   return (
     <AnimatePresence>
@@ -51,75 +176,79 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
+            style={backdropStyle}
           />
-          
+
           {/* Bottom Sheet */}
           <motion.div
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl p-6 z-50 max-w-2xl mx-auto"
+            style={sheetStyle}
           >
-            <div className="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-6" />
-            
-            <h2 className="text-xl font-bold mb-4">Catat Transaksi</h2>
+            {/* Handle */}
+            <div style={handleStyle} />
+
+            {/* Title */}
+            <h2 style={titleStyle}>Catat Transaksi</h2>
 
             {/* Type Toggle */}
-            <div className="flex gap-2 mb-4">
+            <div style={typeToggleStyle}>
               <button
                 type="button"
                 onClick={() => setType('expense')}
-                className={`flex-1 py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all ${
-                  type === 'expense' ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-500'
-                }`}
+                style={getTypeBtnStyle(type === 'expense', true)}
               >
                 <TrendingDown size={20} /> Pengeluaran
               </button>
               <button
                 type="button"
                 onClick={() => setType('income')}
-                className={`flex-1 py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all ${
-                  type === 'income' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500'
-                }`}
+                style={getTypeBtnStyle(type === 'income', false)}
               >
                 <TrendingUp size={20} /> Pemasukan
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Jumlah (Rp)</label>
+            <form onSubmit={handleSubmit}>
+              {/* Amount */}
+              <div style={formGroupStyle}>
+                <label style={labelStyle}>Jumlah (Rp)</label>
                 <input
                   type="number"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="0"
-                  className="w-full p-4 text-2xl font-bold border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none"
+                  inputMode="numeric"
+                  style={amountInputStyle}
                   required
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
+              {/* Description */}
+              <div style={formGroupStyle}>
+                <label style={labelStyle}>Deskripsi</label>
                 <input
                   type="text"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Contoh: Beli Kopi Kenangan"
-                  className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none"
+                  style={inputStyle}
                   required
                 />
               </div>
 
+              {/* Submit Button */}
               <button
                 type="submit"
-                className={`w-full py-4 rounded-xl font-bold text-white shadow-lg transition-transform active:scale-95 ${
-                  type === 'expense' 
-                    ? 'bg-gradient-to-r from-red-500 to-pink-500' 
-                    : 'bg-gradient-to-r from-green-500 to-emerald-500'
-                }`}
+                style={submitBtnStyle(type === 'expense')}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                }}
               >
                 Simpan {type === 'expense' ? 'Pengeluaran' : 'Pemasukan'}
               </button>

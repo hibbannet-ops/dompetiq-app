@@ -26,7 +26,8 @@ export default function AddVaultModal({ isOpen, onClose }: Props) {
       target: parseFloat(target),
       current: 0,
       emoji,
-      color: '#a855f7', // Default purple
+      color: '#a855f7',
+      createdAt: new Date(), // ✅ FIX: Tambahkan createdAt
     });
 
     setName('');
@@ -35,64 +36,172 @@ export default function AddVaultModal({ isOpen, onClose }: Props) {
     onClose();
   };
 
+  // ============ STYLES ============
+  const backdropStyle: React.CSSProperties = {
+    position: 'fixed',
+    inset: 0,
+    background: 'rgba(0,0,0,0.5)',
+    backdropFilter: 'blur(4px)',
+    WebkitBackdropFilter: 'blur(4px)',
+    zIndex: 50,
+    display: 'flex',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  };
+
+  const sheetStyle: React.CSSProperties = {
+    background: 'white',
+    borderRadius: '24px 24px 0 0',
+    padding: '24px',
+    width: '100%',
+    maxWidth: '672px',
+    margin: '0 auto',
+    zIndex: 51,
+  };
+
+  const handleStyle: React.CSSProperties = {
+    width: '48px',
+    height: '6px',
+    background: '#d1d5db',
+    borderRadius: '9999px',
+    margin: '0 auto 24px auto',
+  };
+
+  const titleStyle: React.CSSProperties = {
+    fontSize: '20px',
+    fontWeight: 700,
+    color: '#0f172a',
+    marginBottom: '16px',
+    marginTop: 0,
+  };
+
+  const formGroupStyle: React.CSSProperties = {
+    marginBottom: '14px',
+  };
+
+  const labelStyle: React.CSSProperties = {
+    display: 'block',
+    fontSize: '13px',
+    fontWeight: 600,
+    color: '#374151',
+    marginBottom: '6px',
+  };
+
+  const emojiInputStyle: React.CSSProperties = {
+    width: '100%',
+    padding: '12px',
+    fontSize: '24px',
+    border: '1px solid #e5e7eb',
+    borderRadius: '12px',
+    outline: 'none',
+    textAlign: 'center',
+    boxSizing: 'border-box',
+  };
+
+  const inputStyle: React.CSSProperties = {
+    width: '100%',
+    padding: '12px 14px',
+    border: '1px solid #e5e7eb',
+    borderRadius: '12px',
+    fontSize: '14px',
+    outline: 'none',
+    transition: 'border 0.2s',
+    boxSizing: 'border-box',
+  };
+
+  const submitBtnStyle: React.CSSProperties = {
+    width: '100%',
+    padding: '14px',
+    border: 'none',
+    borderRadius: '12px',
+    fontWeight: 700,
+    fontSize: '15px',
+    color: 'white',
+    cursor: 'pointer',
+    background: 'linear-gradient(135deg, #9333ea 0%, #ec4899 100%)',
+    boxShadow: '0 4px 12px rgba(147, 51, 234, 0.3)',
+    transition: 'transform 0.15s',
+    marginTop: '16px',
+  };
+
   return (
     <AnimatePresence>
       {isOpen && (
         <>
+          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
+            style={backdropStyle}
           />
+
+          {/* Bottom Sheet */}
           <motion.div
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl p-6 z-50 max-w-2xl mx-auto"
+            style={sheetStyle}
           >
-            <div className="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-6" />
-            <h2 className="text-xl font-bold mb-4">Buat Celengan Baru 🏦</h2>
+            {/* Handle */}
+            <div style={handleStyle} />
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Emoji</label>
+            {/* Title */}
+            <h2 style={titleStyle}>Buat Celengan Baru 🏦</h2>
+
+            <form onSubmit={handleSubmit}>
+              {/* Emoji */}
+              <div style={formGroupStyle}>
+                <label style={labelStyle}>Emoji</label>
                 <input
                   type="text"
                   value={emoji}
                   onChange={(e) => setEmoji(e.target.value)}
-                  className="w-full p-3 text-2xl border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none text-center"
+                  placeholder="🎯"
                   maxLength={2}
+                  style={emojiInputStyle}
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Nama Celengan</label>
+
+              {/* Name */}
+              <div style={formGroupStyle}>
+                <label style={labelStyle}>Nama Celengan</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Contoh: Liburan ke Bali"
-                  className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none"
+                  style={inputStyle}
                   required
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Target (Rp)</label>
+
+              {/* Target */}
+              <div style={formGroupStyle}>
+                <label style={labelStyle}>Target (Rp)</label>
                 <input
                   type="number"
                   value={target}
                   onChange={(e) => setTarget(e.target.value)}
                   placeholder="10000000"
-                  className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none"
+                  inputMode="numeric"
+                  style={inputStyle}
                   required
                 />
               </div>
 
+              {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full py-4 rounded-xl font-bold text-white bg-gradient-to-r from-primary-600 to-accent-500 shadow-lg transition-transform active:scale-95"
+                style={submitBtnStyle}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                }}
               >
                 Buat Celengan
               </button>

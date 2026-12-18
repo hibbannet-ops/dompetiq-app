@@ -68,7 +68,6 @@ export default function VaultPage() {
     padding: '20px',
     border: '1px solid #f3f4f6',
     boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-    transition: 'all 0.2s',
   };
 
   const progressBarStyle: React.CSSProperties = {
@@ -97,21 +96,13 @@ export default function VaultPage() {
     alignItems: 'center',
     justifyContent: 'center',
     gap: '4px',
-    transition: 'transform 0.15s',
   });
 
   return (
     <div style={containerStyle}>
       {/* Header */}
       <div>
-        <h1
-          style={{
-            fontSize: '28px',
-            fontWeight: 700,
-            color: '#0f172a',
-            margin: '0 0 4px 0',
-          }}
-        >
+        <h1 style={{ fontSize: '28px', fontWeight: 700, color: '#0f172a', margin: '0 0 4px 0' }}>
           🏦 Vault (Celengan)
         </h1>
         <p style={{ color: '#6b7280', fontSize: '14px', margin: 0 }}>
@@ -138,23 +129,10 @@ export default function VaultPage() {
           }}
         />
         <div style={{ position: 'relative', zIndex: 10 }}>
-          <p
-            style={{
-              color: 'rgba(255,255,255,0.85)',
-              fontSize: '14px',
-              fontWeight: 500,
-              margin: '0 0 8px 0',
-            }}
-          >
+          <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: '14px', fontWeight: 500, margin: '0 0 8px 0' }}>
             Total Terkumpul
           </p>
-          <h2
-            style={{
-              fontSize: '36px',
-              fontWeight: 800,
-              margin: '0 0 12px 0',
-            }}
-          >
+          <h2 style={{ fontSize: '36px', fontWeight: 800, margin: '0 0 12px 0' }}>
             {formatCurrency(totalSaved)}
           </h2>
           <div
@@ -179,14 +157,7 @@ export default function VaultPage() {
 
       {/* Vault List */}
       <div>
-        <h3
-          style={{
-            fontSize: '18px',
-            fontWeight: 700,
-            color: '#0f172a',
-            margin: '0 0 12px 0',
-          }}
-        >
+        <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', margin: '0 0 12px 0' }}>
           Target Saya
         </h3>
         {vaults.length === 0 ? (
@@ -211,10 +182,7 @@ export default function VaultPage() {
             }}
           >
             {vaults.map((vault) => {
-              const progress = Math.min(
-                100,
-                (vault.current / vault.target) * 100
-              );
+              const progress = Math.min(100, (vault.current / vault.target) * 100);
               return (
                 <motion.div
                   key={vault.id}
@@ -222,36 +190,14 @@ export default function VaultPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   style={vaultCardStyle}
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                      marginBottom: '12px',
-                    }}
-                  >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                     <div>
-                      <div style={{ fontSize: '32px', marginBottom: '4px' }}>
-                        {vault.emoji}
-                      </div>
-                      <h4
-                        style={{
-                          fontWeight: 700,
-                          color: '#0f172a',
-                          fontSize: '15px',
-                          margin: 0,
-                        }}
-                      >
+                      <div style={{ fontSize: '32px', marginBottom: '4px' }}>{vault.emoji}</div>
+                      <h4 style={{ fontWeight: 700, color: '#0f172a', fontSize: '15px', margin: 0 }}>
                         {vault.name}
                       </h4>
                     </div>
-                    <div
-                      style={{
-                        fontSize: '18px',
-                        fontWeight: 800,
-                        color: '#9333ea',
-                      }}
-                    >
+                    <div style={{ fontSize: '18px', fontWeight: 800, color: '#9333ea' }}>
                       {progress.toFixed(0)}%
                     </div>
                   </div>
@@ -261,49 +207,35 @@ export default function VaultPage() {
                       style={{
                         width: `${progress}%`,
                         height: '100%',
-                        background:
-                          'linear-gradient(90deg, #9333ea, #ec4899, #f59e0b)',
+                        background: 'linear-gradient(90deg, #9333ea, #ec4899, #f59e0b)',
                         borderRadius: '9999px',
                         transition: 'width 0.5s ease',
                       }}
                     />
                   </div>
 
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      fontSize: '12px',
-                      color: '#6b7280',
-                      marginBottom: '12px',
-                    }}
-                  >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#6b7280', marginBottom: '12px' }}>
                     <span style={{ fontWeight: 600, color: '#9333ea' }}>
                       {formatCurrency(vault.current)}
                     </span>
                     <span>dari {formatCurrency(vault.target)}</span>
                   </div>
 
-                  <div
-                    style={{
-                      display: 'flex',
-                      gap: '8px',
-                    }}
-                  >
+                  <div style={{ display: 'flex', gap: '8px' }}>
                     <button
-                      onClick={() => handleDeposit(vault.id)}
+                      onClick={() => handleDeposit(vault.id!)} // ✅ FIX: Tambah !
                       style={actionBtnStyle('#dcfce7', '#166534')}
                     >
                       <TrendingUp size={14} /> Setor
                     </button>
                     <button
-                      onClick={() => handleWithdraw(vault.id)}
+                      onClick={() => handleWithdraw(vault.id!)} // ✅ FIX: Tambah !
                       style={actionBtnStyle('#fee2e2', '#991b1b')}
                     >
                       <TrendingDown size={14} /> Ambil
                     </button>
                     <button
-                      onClick={() => handleDelete(vault.id)}
+                      onClick={() => handleDelete(vault.id!)} // ✅ FIX: Tambah !
                       style={actionBtnStyle('#f3f4f6', '#6b7280')}
                     >
                       <Trash2 size={14} />

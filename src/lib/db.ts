@@ -45,7 +45,7 @@ export interface Device {
   id?: string;
   name: string;
   icon: string;
-  registeredAt: Date;
+  registeredAt?: Date; // ✅ Jadikan optional
 }
 
 export class DompetiqDB extends Dexie {
